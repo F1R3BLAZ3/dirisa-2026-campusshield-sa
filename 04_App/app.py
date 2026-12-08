@@ -10,6 +10,7 @@ from pages import (
     p3_early_warning_simulator,
     p4_awareness_calculator,
     p5_model_governance,
+    p6_sasria_synthetic_sandbox,
 )
 from utils.theme import inject_executive_css, render_sidebar_brand
 
@@ -55,6 +56,12 @@ navigation = st.navigation(
             title="Model Benchmarks & Governance",
             icon=":material/analytics:",
             url_path="model-governance",
+        ),
+        st.Page(
+            p6_sasria_synthetic_sandbox.render,
+            title="Sasria Synthetic Sandbox",
+            icon=":material/science:",
+            url_path="sasria-synthetic-sandbox",
         ),
     ],
     position="sidebar",

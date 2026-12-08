@@ -8,6 +8,8 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from utils.loader import (
+    load_acled_he_hgb_summary,
+    load_acled_he_yearly_oof,
     load_feature_manifest,
     load_model_metrics,
     load_shap_acled,
@@ -129,6 +131,74 @@ def render() -> None:
             ["subgroup", "model", "threshold", "n_samples", "n_positives", "recall_mean", "pr_auc_mean", "roc_auc_mean", "f1_mean", "precision_mean"]
         ]
         st.dataframe(sg_all, width="stretch", hide_index=True)
+
+        if track_choice == "Track_B_ACLED":
+            hgb_sum = load_acled_he_hgb_summary()
+            he_yearly = load_acled_he_yearly_oof()
+
+            st.markdown("#### Higher-Education Screened Subset Validation — HistGradientBoosting (n = 2 022)")
+            st.caption(
+                "Out-of-fold 5-fold Stratified CV validation trained strictly on the 73 manifest-verified pre-outcome "
+                "predictors (use_in_X = True), with acled_higher_ed_screen_flag used strictly outside X to isolate "
+                "the 2 022 higher-education screened cohort and yearly risk trend."
+            )
+            st.dataframe(
+                hgb_sum[
+                    ["cohort_label", "threshold", "n_samples", "n_positives", "recall_mean", "pr_auc_mean", "roc_auc_mean", "f1_mean", "precision_mean"]
+                ],
+                width="stretch",
+                hide_index=True,
+            )
+
+            flag_col = "flagged_at_030_rate" if round(thresh_choice, 2) == 0.30 else "flagged_at_050_rate"
+            flag_lbl = f"Flagged Share at Threshold {thresh_choice:.2f} (%)"
+            fig_he = go.Figure()
+            fig_he.add_trace(
+                go.Scatter(
+                    x=he_yearly["event_year"],
+                    y=he_yearly["observed_riot_rate"] * 100.0,
+                    mode="lines+markers",
+                    name="Observed Violent-Riot Rate (%)",
+                    line=dict(color=CRITICAL_RED, width=2.4),
+                    marker=dict(size=6),
+                )
+            )
+            fig_he.add_trace(
+                go.Scatter(
+                    x=he_yearly["event_year"],
+                    y=he_yearly["mean_pred_prob"] * 100.0,
+                    mode="lines+markers",
+                    name="Mean OOF Predicted Probability (%)",
+                    line=dict(color=NAVY, width=2.2),
+                    marker=dict(size=5),
+                )
+            )
+            fig_he.add_trace(
+                go.Scatter(
+                    x=he_yearly["event_year"],
+                    y=he_yearly[flag_col] * 100.0,
+                    mode="lines+markers",
+                    name=flag_lbl,
+                    line=dict(color=ELEVATED_AMBER, width=2.0, dash="dash"),
+                    marker=dict(size=5),
+                )
+            )
+            apply_plotly_theme(
+                fig_he,
+                height=390,
+                title="Yearly Out-of-Fold Risk Trajectory — Higher-Education Screened ACLED Events (n = 2 022)",
+            )
+            fig_he.update_layout(
+                legend=dict(orientation="h", yanchor="top", y=-0.22, xanchor="center", x=0.5, title_text="")
+            )
+            fig_he.update_xaxes(title="Year")
+            fig_he.update_yaxes(title="Rate / Probability (%)", range=[0, 105])
+            st.plotly_chart(
+                fig_he,
+                width="stretch",
+                config=PLOTLY_CONFIG,
+                alt="Line chart comparing yearly observed riot rate and HistGradientBoosting out-of-fold risk predictions across 2 022 higher-education screened events",
+            )
 
     with tab_shap:
         st.markdown("### Global SHAP Feature Importance (Top 15 Drivers)")

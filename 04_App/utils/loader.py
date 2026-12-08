@@ -16,7 +16,7 @@ import streamlit as st
 MAIN_CHALLENGE_DIR = Path(__file__).resolve().parents[2]
 PROCESSED_DIR = MAIN_CHALLENGE_DIR / "01_Data" / "02_Processed"
 MODELS_ROOT = MAIN_CHALLENGE_DIR / "03_Models"
-_models_subdir = os.environ.get("CAMPUSSHIELD_MODELS_SUBDIR", "Zandre").strip()
+_models_subdir = os.environ.get("CAMPUSSHIELD_MODELS_SUBDIR", "").strip()
 MODELS_DIR = (MODELS_ROOT / _models_subdir) if (_models_subdir and (MODELS_ROOT / _models_subdir).exists()) else MODELS_ROOT
 
 PROVINCE_COORDS: dict[str, tuple[float, float]] = {
@@ -159,6 +159,16 @@ def load_shap_scad() -> pd.DataFrame:
 
 def load_shap_acled() -> pd.DataFrame:
     p = MODELS_DIR / "shap_top_features_acled.csv"
+    return _read_csv_cached(str(p), _mtime(p)).copy()
+
+
+def load_acled_he_hgb_summary() -> pd.DataFrame:
+    p = MODELS_DIR / "acled_higher_ed_hgb_summary.csv"
+    return _read_csv_cached(str(p), _mtime(p)).copy()
+
+
+def load_acled_he_yearly_oof() -> pd.DataFrame:
+    p = MODELS_DIR / "acled_higher_ed_yearly_oof.csv"
     return _read_csv_cached(str(p), _mtime(p)).copy()
 
 

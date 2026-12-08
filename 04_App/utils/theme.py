@@ -22,6 +22,8 @@ CRITICAL_RED_BG = "#FEF2F2"
 ACCENT_BLUE = "#1D4ED8"
 ACCENT_SKY = "#0284C7"
 
+PLOTLY_CONFIG = {"displayModeBar": False}
+
 CHART_PALETTE = [
     "#0F2942",
     "#1D4ED8",
@@ -91,7 +93,12 @@ def inject_executive_css() -> None:
             border-radius: 0.65rem;
             padding: 1.05rem 1.15rem;
             box-shadow: 0 2px 6px rgba(16, 42, 67, 0.04);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 136px;
             height: 100%;
+            box-sizing: border-box;
         }}
         .cs-kpi-card.accent-red {{ border-top-color: {CRITICAL_RED}; }}
         .cs-kpi-card.accent-amber {{ border-top-color: {ELEVATED_AMBER}; }}
@@ -106,16 +113,47 @@ def inject_executive_css() -> None:
             margin-bottom: 0.35rem;
         }}
         .cs-kpi-value {{
-            font-size: 1.55rem;
+            font-size: clamp(1.08rem, 1.32vw, 1.42rem);
             font-weight: 800;
             color: {NAVY};
             line-height: 1.15;
             margin-bottom: 0.3rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }}
         .cs-kpi-delta {{
             font-size: 0.82rem;
             color: {MUTED_TEXT};
             line-height: 1.35;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }}
+        .cs-lead-banner {{
+            padding: 0.55rem 0.85rem;
+            border-radius: 0.5rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin: 0.45rem 0 0.65rem 0;
+            color: {TEXT_PRIMARY};
+            border: 1px solid {BORDER_SUBTLE};
+            border-left: 4px solid {NAVY};
+            background: {CARD_BG};
+        }}
+        .cs-lead-banner.lead-low {{
+            background: {LOW_GREEN_BG};
+            border-left-color: {LOW_GREEN};
+            color: {LOW_GREEN};
+        }}
+        .cs-lead-banner.lead-elevated {{
+            background: {ELEVATED_AMBER_BG};
+            border-left-color: {ELEVATED_AMBER};
+            color: #92400E;
+        }}
+        .cs-lead-banner.lead-critical {{
+            background: {CRITICAL_RED_BG};
+            border-left-color: {CRITICAL_RED};
+            color: {CRITICAL_RED};
         }}
         .cs-callout {{
             background: {CARD_BG};
@@ -289,7 +327,7 @@ def risk_badge_html(tier: str) -> str:
     return f'<span class="cs-pill {cls}">{html.escape(tier)}</span>'
 
 
-def apply_plotly_theme(fig, height: int = 420, title: str | None = None):
+def apply_plotly_theme(fig, height: int = 420, title: str | None = None, legend_bottom: bool = True):
     """Apply consistent executive Plotly styling and avoid label clipping."""
     layout_kwargs = dict(
         template="plotly_white",
@@ -297,23 +335,33 @@ def apply_plotly_theme(fig, height: int = 420, title: str | None = None):
         font=dict(family="Inter, Segoe UI, Arial, sans-serif", size=12, color=TEXT_PRIMARY),
         paper_bgcolor=CARD_BG,
         plot_bgcolor=CARD_BG,
-        margin=dict(l=48, r=24, t=56 if title else 28, b=48),
+        margin=dict(l=52, r=64, t=64 if title else 28, b=78 if legend_bottom else 48),
         hoverlabel=dict(bgcolor=NAVY, font_size=12, font_color="#FFFFFF"),
-        legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=1.02,
-            xanchor="right",
-            x=1.0,
-            bgcolor="rgba(255,255,255,0.85)",
-        ),
+        legend_title_text="",
     )
+    if legend_bottom:
+        layout_kwargs["legend"] = dict(
+            orientation="h",
+            yanchor="top",
+            y=-0.22,
+            xanchor="center",
+            x=0.5,
+            title_text="",
+            bgcolor="rgba(255,255,255,0)",
+        )
+    else:
+        layout_kwargs["legend"] = dict(
+            title_text="",
+            bgcolor="rgba(255,255,255,0.85)",
+        )
     if title:
         layout_kwargs["title"] = dict(
             text=title,
-            font=dict(size=15, color=NAVY, family="Inter, Segoe UI, Arial, sans-serif"),
+            font=dict(size=14, color=NAVY, family="Inter, Segoe UI, Arial, sans-serif"),
             x=0.01,
             xanchor="left",
+            y=0.96,
+            yanchor="top",
         )
     fig.update_layout(**layout_kwargs)
     fig.update_xaxes(showgrid=False, linecolor=BORDER_SUBTLE, tickfont=dict(color=MUTED_TEXT))

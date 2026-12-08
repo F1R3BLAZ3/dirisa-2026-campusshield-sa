@@ -12,6 +12,7 @@ from utils.theme import (
     ELEVATED_AMBER,
     LOW_GREEN,
     NAVY,
+    PLOTLY_CONFIG,
     apply_plotly_theme,
     fmt_int,
     fmt_zar,
@@ -54,6 +55,7 @@ def render() -> None:
     with c_right:
         preset_val = BENCHMARK_SCENARIOS[selected_bench]
         if preset_val is None:
+            custom_hdr = st.empty()
             damage_zar = float(
                 st.slider(
                     "Custom prevented property damage (ZAR)",
@@ -64,19 +66,21 @@ def render() -> None:
                     key="p4_custom_zar",
                 )
             )
+            custom_hdr.markdown(f"**Selected Damage Scenario:** {fmt_zar(damage_zar)}")
         else:
             damage_zar = float(preset_val)
             st.metric("Selected Verified Benchmark", fmt_zar(damage_zar))
 
     with st.expander("Illustrative unit-cost assumptions (adjustable for campus workshops)", expanded=False):
-        u1, u2, u3, u4 = st.columns(4)
-        with u1:
+        r1c1, r1c2 = st.columns(2)
+        with r1c1:
             cost_bed = st.number_input("Cost per residence bed (ZAR)", min_value=50_000, max_value=600_000, value=250_000, step=10_000, key="p4_cost_bed")
-        with u2:
+        with r1c2:
             cost_bursary = st.number_input("Annual NSFAS/bursary package (ZAR)", min_value=30_000, max_value=200_000, value=95_000, step=5_000, key="p4_cost_bursary")
-        with u3:
+        r2c1, r2c2 = st.columns(2)
+        with r2c1:
             cost_lab = st.number_input("Computer lab / library upgrade (ZAR)", min_value=250_000, max_value=5_000_000, value=1_200_000, step=50_000, key="p4_cost_lab")
-        with u4:
+        with r2c2:
             cost_per_day = st.number_input("Illustrative disruption cost per day (ZAR)", min_value=100_000, max_value=5_000_000, value=650_000, step=50_000, key="p4_cost_day")
 
     eq_beds = int(damage_zar // cost_bed)
@@ -87,20 +91,35 @@ def render() -> None:
     st.markdown("### Prevented Loss Opportunity-Cost Equivalents")
     k1, k2, k3, k4 = st.columns(4)
     with k1:
-        render_kpi_card("Student Residence Beds", fmt_int(eq_beds), f"At {fmt_zar(cost_bed, 0)} construction/refurbishment per bed", accent="navy")
+        render_kpi_card("Student Residence Beds", fmt_int(eq_beds), f"At {fmt_zar(cost_bed, 0)} build/refurb per bed", accent="navy")
     with k2:
-        render_kpi_card("Annual Bursary Packages", fmt_int(eq_bursaries), f"At {fmt_zar(cost_bursary, 0)} full annual tuition + accommodation", accent="green")
+        render_kpi_card("Annual Bursary Packages", fmt_int(eq_bursaries), f"At {fmt_zar(cost_bursary, 0)} tuition + accommodation", accent="green")
     with k3:
-        render_kpi_card("Computer Labs / Libraries", f"{eq_labs:.1f}", f"At {fmt_zar(cost_lab, 0)} per 60-seat equipped lab upgrade", accent="blue")
+        render_kpi_card("Computer Labs / Libraries", f"{eq_labs:.1f}", f"At {fmt_zar(cost_lab, 0)} per 60-seat lab upgrade", accent="blue")
     with k4:
-        render_kpi_card("Academic Disruption Days", f"{fmt_int(eq_days)} days", f"Illustrative operational interruption equivalent ({fmt_zar(cost_per_day, 0)}/day)", accent="amber")
+        render_kpi_card("Academic Disruption Days", f"{fmt_int(eq_days)} days", f"Illustrative equivalent ({fmt_zar(cost_per_day, 0)}/day)", accent="amber")
 
     # Visual comparison of potential reallocation pathways (illustrative 100% each)
     st.markdown("### Student Value Reallocation Visualisation (If Prevented via Early Mediation)")
     realloc_df = pd.DataFrame([
-        {"Student Resource Pathway": "Student Residence Capacity (Beds)", "Units Funded": eq_beds, "Allocated Budget (ZAR)": eq_beds * cost_bed},
-        {"Student Resource Pathway": "Full Annual Bursary Packages", "Units Funded": eq_bursaries, "Allocated Budget (ZAR)": eq_bursaries * cost_bursary},
-        {"Student Resource Pathway": "Equipped Computer Labs / Libraries", "Units Funded": int(eq_labs), "Allocated Budget (ZAR)": int(eq_labs) * cost_lab},
+        {
+            "Student Resource Pathway": "Student Residence Capacity (Beds)",
+            "Units Funded": float(eq_beds),
+            "Allocated Budget (ZAR)": float(eq_beds * cost_bed),
+            "Label": f"{fmt_int(eq_beds)} beds (~{fmt_zar(eq_beds * cost_bed, 0)})",
+        },
+        {
+            "Student Resource Pathway": "Full Annual Bursary Packages",
+            "Units Funded": float(eq_bursaries),
+            "Allocated Budget (ZAR)": float(eq_bursaries * cost_bursary),
+            "Label": f"{fmt_int(eq_bursaries)} bursaries (~{fmt_zar(eq_bursaries * cost_bursary, 0)})",
+        },
+        {
+            "Student Resource Pathway": "Equipped Computer Labs / Libraries",
+            "Units Funded": float(eq_labs),
+            "Allocated Budget (ZAR)": float(eq_labs * cost_lab),
+            "Label": f"{eq_labs:.1f} labs (~{fmt_zar(eq_labs * cost_lab, 0)})",
+        },
     ])
     fig_realloc = px.bar(
         realloc_df,
@@ -109,14 +128,19 @@ def render() -> None:
         orientation="h",
         color="Student Resource Pathway",
         color_discrete_sequence=[NAVY, LOW_GREEN, ACCENT_BLUE],
-        text=[f"{fmt_int(r['Units Funded'])} units (~{fmt_zar(r['Allocated Budget (ZAR)'], 0)})" for _, r in realloc_df.iterrows()],
+        text=realloc_df["Label"],
     )
-    fig_realloc.update_traces(textposition="outside")
-    fig_realloc.update_layout(showlegend=False)
-    apply_plotly_theme(fig_realloc, height=310, title=f"What {fmt_zar(damage_zar)} in Prevented Damage Can Fund Instead")
-    fig_realloc.update_xaxes(range=[0, max(float(realloc_df["Units Funded"].max()), 1.0) * 1.35])
+    fig_realloc.update_traces(textposition="outside", cliponaxis=False)
+    apply_plotly_theme(fig_realloc, height=320, title=f"What {fmt_zar(damage_zar)} in Prevented Damage Can Fund Instead", legend_bottom=False)
+    fig_realloc.update_layout(showlegend=False, margin=dict(l=225, r=76, t=58, b=48))
+    fig_realloc.update_xaxes(range=[0, max(float(realloc_df["Units Funded"].max()), 1.0) * 1.52])
     fig_realloc.update_yaxes(title="")
-    st.plotly_chart(fig_realloc, width="stretch", alt="Horizontal bar chart showing student resources funded by prevented damage")
+    st.plotly_chart(
+        fig_realloc,
+        width="stretch",
+        config=PLOTLY_CONFIG,
+        alt="Horizontal bar chart showing student resources funded by prevented damage",
+    )
 
     # Poster-ready comparison card
     st.markdown("### SRC & Campus Awareness Comparison Card")

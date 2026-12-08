@@ -21,6 +21,7 @@ from utils.theme import (
     ELEVATED_AMBER,
     LOW_GREEN,
     NAVY,
+    PLOTLY_CONFIG,
     apply_plotly_theme,
     fmt_int,
     fmt_pct,
@@ -131,14 +132,14 @@ def render() -> None:
     map_col1, map_col2 = st.columns([3, 1])
     with map_col2:
         show_he_only = st.toggle(
-            "Highlight ACLED higher-ed screening hits only",
+            "Higher-ed hits only",
             value=True,
             key="p2_map_he",
             help="Displays only ACLED events matching higher-education screening keywords (not verified ground-truth labels).",
         )
         st.caption(
             "**Map legend:** Crimson bubbles show DHET/SA News damaged institutions sized by verified ZAR loss. "
-            "Navy/Amber points show ACLED protest & riot hotspots."
+            "Blue (Protests) and Amber (Riots) points show ACLED demonstration hotspots."
         )
 
     acled_map_df = acled_filt[acled_filt["acled_higher_ed_screen_flag"]].copy() if show_he_only else acled_filt.copy()
@@ -199,7 +200,12 @@ def render() -> None:
         legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="left", x=0.01),
     )
     with map_col1:
-        st.plotly_chart(fig_map, width="stretch", alt="Interactive map of South African protests and institutional damage")
+        st.plotly_chart(
+            fig_map,
+            width="stretch",
+            config=PLOTLY_CONFIG,
+            alt="Interactive map of South African protests and institutional damage",
+        )
 
     # 2x2 Analytical Charts Grid
     st.markdown("### Temporal, Institutional & Financial Patterns")
@@ -237,8 +243,18 @@ def render() -> None:
         fig_cal.add_trace(go.Bar(x=cal_df["Window"], y=cal_df["SCAD Escalation (%)"], name="SCAD Escalation (%)", marker_color=NAVY))
         fig_cal.add_trace(go.Bar(x=cal_df["Window"], y=cal_df["ACLED Higher-Ed Riot (%)"], name="ACLED Higher-Ed Riot (%)", marker_color=ELEVATED_AMBER))
         fig_cal.update_layout(barmode="group")
-        apply_plotly_theme(fig_cal, height=380, title="Escalation & Riot Rates by SA Academic Calendar Window")
-        st.plotly_chart(fig_cal, width="stretch", alt="Bar chart of escalation and riot rates by academic calendar window")
+        apply_plotly_theme(fig_cal, height=440, title="Escalation & Riot Rates by Academic Calendar Window")
+        fig_cal.update_layout(
+            margin=dict(l=52, r=24, t=60, b=132),
+            legend=dict(orientation="h", yanchor="top", y=-0.44, xanchor="center", x=0.5, title_text=""),
+        )
+        fig_cal.update_yaxes(title="Rate (%)")
+        st.plotly_chart(
+            fig_cal,
+            width="stretch",
+            config=PLOTLY_CONFIG,
+            alt="Bar chart of escalation and riot rates by academic calendar window",
+        )
 
     # Chart B: SCAD-OPs Domain Escalation Comparison (highlighting Domain 09 Education)
     with r1c2:
@@ -272,17 +288,34 @@ def render() -> None:
             color_discrete_map={"Education (Domain 09)": CRITICAL_RED, "Other OP Domains": NAVY},
             text=[f"{r['Escalation Rate (%)']:.1f}% (n={fmt_int(r['Events'])})" for _, r in dom_df.iterrows()],
         )
-        fig_dom.add_vline(x=12.80, line_dash="dash", line_color="#64748B", annotation_text="SCAD Mean (12.8%)")
-        fig_dom.update_traces(textposition="outside")
-        apply_plotly_theme(fig_dom, height=380, title="SCAD-OPs Escalation Rate by Organisational Domain (1990–2016)")
-        fig_dom.update_xaxes(range=[0, max(dom_df["Escalation Rate (%)"].max() * 1.25, 25)])
-        st.plotly_chart(fig_dom, width="stretch", alt="Horizontal bar chart comparing escalation rates across SCAD-OPs domains")
+        fig_dom.add_vline(x=12.80, line_dash="dash", line_color="#64748B")
+        fig_dom.add_annotation(
+            x=12.80,
+            y=1.07,
+            yref="paper",
+            xanchor="left",
+            xshift=4,
+            text="SCAD Mean (12.8%)",
+            showarrow=False,
+            font=dict(size=11, color="#486581"),
+        )
+        fig_dom.update_traces(textposition="outside", cliponaxis=False)
+        apply_plotly_theme(fig_dom, height=440, title="SCAD-OPs Escalation Rate by Organisational Domain (1990–2016)")
+        fig_dom.update_layout(margin=dict(l=180, r=68, t=72, b=88), legend_title_text="")
+        fig_dom.update_xaxes(range=[0, max(dom_df["Escalation Rate (%)"].max() * 1.32, 30)])
+        fig_dom.update_yaxes(title="", categoryorder="total ascending")
+        st.plotly_chart(
+            fig_dom,
+            width="stretch",
+            config=PLOTLY_CONFIG,
+            alt="Horizontal bar chart comparing escalation rates across SCAD-OPs domains",
+        )
 
     r2c1, r2c2 = st.columns(2)
 
     # Chart C: ACLED Long-Term Protests vs Riots Trajectory
     with r2c1:
-        use_he_traj = st.toggle("Filter trajectory to ACLED higher-ed screening aid (2 022 rows)", value=False, key="p2_traj_he")
+        use_he_traj = st.toggle("Filter to higher-ed screening aid (2 022 rows)", value=False, key="p2_traj_he")
         traj_src = acled_filt[acled_filt["acled_higher_ed_screen_flag"]] if use_he_traj else acled_filt
         traj = traj_src.groupby(["year", "event_type"], as_index=False).size().rename(columns={"size": "Events"})
         fig_traj = px.line(
@@ -294,8 +327,15 @@ def render() -> None:
             color_discrete_map={"Protests": ACCENT_BLUE, "Riots": CRITICAL_RED},
         )
         title_traj = "ACLED Higher-Ed Screened Trajectory (Screening Aid)" if use_he_traj else "ACLED South Africa Protests vs. Riots (1997–2025)"
-        apply_plotly_theme(fig_traj, height=380, title=title_traj)
-        st.plotly_chart(fig_traj, width="stretch", alt="Line chart of ACLED South Africa protests and riots over time")
+        apply_plotly_theme(fig_traj, height=400, title=title_traj)
+        fig_traj.update_layout(legend_title_text="")
+        fig_traj.update_xaxes(title="Year")
+        st.plotly_chart(
+            fig_traj,
+            width="stretch",
+            config=PLOTLY_CONFIG,
+            alt="Line chart of ACLED South Africa protests and riots over time",
+        )
 
     # Chart D: Top Damaged Institutions & University vs TVET Split
     with r2c2:
@@ -317,11 +357,17 @@ def render() -> None:
                 text=[fmt_zar(v, 0) for v in top_inst["damage_cost_zar"]],
                 hover_data={"institution_std": True, "damage_cost_zar": ":,.2f"},
             )
-            fig_inst.update_traces(textposition="outside")
-            apply_plotly_theme(fig_inst, height=380, title="Top Damaged Institutions (Verified DHET & SA News ZAR)")
-            fig_inst.update_xaxes(range=[0, float(top_inst["damage_cost_zar"].max()) * 1.28], title="Verified Reported Damage (ZAR)")
-            fig_inst.update_yaxes(title="")
-            st.plotly_chart(fig_inst, width="stretch", alt="Horizontal bar chart of top damaged institutions in ZAR")
+            fig_inst.update_traces(textposition="outside", cliponaxis=False)
+            apply_plotly_theme(fig_inst, height=400, title="Top Damaged Institutions (Verified DHET & SA News ZAR)")
+            fig_inst.update_layout(margin=dict(l=105, r=68, t=60, b=78), legend_title_text="")
+            fig_inst.update_xaxes(range=[0, float(top_inst["damage_cost_zar"].max()) * 1.36], title="Verified Reported Damage (ZAR)")
+            fig_inst.update_yaxes(title="", categoryorder="total ascending")
+            st.plotly_chart(
+                fig_inst,
+                width="stretch",
+                config=PLOTLY_CONFIG,
+                alt="Horizontal bar chart of top damaged institutions in ZAR",
+            )
         else:
             st.info("No DHET damage disclosures match the selected province and sector filters.")
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -24,6 +25,7 @@ from utils.theme import (
     ELEVATED_AMBER,
     LOW_GREEN,
     NAVY,
+    PLOTLY_CONFIG,
     apply_plotly_theme,
     fmt_int,
     fmt_pct,
@@ -35,7 +37,7 @@ from utils.theme import (
 
 PRESETS = {
     "cput_97m": {
-        "label": "CPUT Accommodation & Surveillance Dispute — R9.7M Benchmark",
+        "label": "1. CPUT R9.7M Crisis",
         "institution": "CPUT",
         "cal_window": "Registration (Jan–Feb)",
         "locnum": 2,
@@ -50,7 +52,7 @@ PRESETS = {
         "hist_nat_90d": 14,
     },
     "nsfas_bottleneck": {
-        "label": "Registration & NSFAS Disbursement Bottleneck",
+        "label": "2. UKZN NSFAS Bottleneck",
         "institution": "UKZN",
         "cal_window": "NSFAS Windows (Feb/Mar/Aug)",
         "locnum": 2,
@@ -65,7 +67,7 @@ PRESETS = {
         "hist_nat_90d": 10,
     },
     "routine_demo": {
-        "label": "Routine Peaceful Campus Demonstration",
+        "label": "3. UCT Peaceful Demo",
         "institution": "UCT",
         "cal_window": "Mid-Year Exams (May–Jun)",
         "locnum": 2,
@@ -73,7 +75,7 @@ PRESETS = {
         "etype_label": "Spontaneous Demonstration (etype 2)",
         "cgovtarget": False,
         "rgovtarget": False,
-        "is_edu_actor": True,
+        "is_edu_actor": False,
         "mentions_dhet": False,
         "hist_loc_events": 2,
         "hist_loc_esc_rate": 0.00,
@@ -172,11 +174,17 @@ def _build_scad_scenario_row(
 
     row["npart"] = float(st.session_state["sim_npart"])
     row["npart_is_missing"] = 0
+    has_inst_target = bool(
+        st.session_state["sim_cgov"]
+        or st.session_state["sim_rgov"]
+        or st.session_state["sim_dhet_mention"]
+    )
+    is_edu_op = int(st.session_state["sim_edu_actor"])
     row["cgovtarget"] = int(st.session_state["sim_cgov"])
     row["rgovtarget"] = int(st.session_state["sim_rgov"])
     row["any_gov_target"] = int(st.session_state["sim_cgov"] or st.session_state["sim_rgov"])
-    row["actor_slot_count"] = 2 if st.session_state["sim_edu_actor"] else 1
-    row["has_multi_actor"] = 1 if st.session_state["sim_edu_actor"] else 0
+    row["actor_slot_count"] = 2 if (is_edu_op and has_inst_target) else 1
+    row["has_multi_actor"] = 1 if (is_edu_op and has_inst_target) else 0
 
     # Issue 7 (Education)
     for i in range(1, 15):
@@ -194,34 +202,33 @@ def _build_scad_scenario_row(
     row["hist_loc_esc_rate_all_prior"] = loc_r
     row["hist_loc_esc_rate_365d"] = loc_r
     row["hist_loc_has_prior"] = 1 if loc_n > 0 else 0
-    row["hist_loc_days_since_last_event"] = 7.0 if loc_n > 0 else 180.0
+    row["hist_loc_days_since_last_event"] = 7.0 if loc_r > 0 else (90.0 if loc_n > 0 else 180.0)
     row["hist_loc_days_since_last_esc"] = 14.0 if (loc_n > 0 and loc_r > 0) else 365.0
 
     row["hist_nat_events_90d"] = nat_n
     row["hist_nat_events_30d"] = max(1, nat_n // 3)
     row["hist_nat_events_365d"] = nat_n * 3
-    row["hist_nat_esc_count_90d"] = int(round(nat_n * max(0.12, loc_r * 0.7)))
-    row["hist_nat_esc_rate_90d"] = max(0.12, loc_r * 0.7)
+    row["hist_nat_esc_count_90d"] = int(round(nat_n * max(0.08, loc_r * 0.7)))
+    row["hist_nat_esc_rate_90d"] = max(0.08, loc_r * 0.7)
     row["hist_nat_has_prior_90d"] = 1 if nat_n > 0 else 0
-    row["hist_etype_events_365d"] = 12 if etype_val in (1, 6) else 6
-    row["hist_etype_esc_rate_365d"] = max(0.12, loc_r * 0.85)
+    row["hist_etype_events_365d"] = 12
+    row["hist_etype_esc_rate_365d"] = max(0.08, loc_r * 0.85)
     row["hist_issue1_events_365d"] = 6
-    row["hist_issue1_esc_rate_365d"] = max(0.15, loc_r)
+    row["hist_issue1_esc_rate_365d"] = max(0.08, loc_r)
 
     # SCAD-OPs domain context (Domain 09 Education)
-    is_edu_op = int(st.session_state["sim_edu_actor"])
     row["has_ops_match"] = 1
     row["is_post_ops_2017"] = 0
     row["ops_coherence_is_missing"] = 0
     row["ops_dom09_any"] = is_edu_op
     row["ops_dom09_actor"] = is_edu_op
-    row["ops_dom09_target"] = is_edu_op
-    row["ops_dom09_any_cnt"] = 2 if is_edu_op else 0
-    row["ops_actor_mean_coherence"] = 1.0 if etype_val in (1, 5, 6) else 0.0
-    row["ops_target_mean_coherence"] = 1.0
-    row["ops_any_coherent"] = 1
-    row["ops_total_org_count"] = 2 + is_edu_op
-    row["ops_total_domain_mentions"] = 2 + is_edu_op
+    row["ops_dom09_target"] = 1 if (is_edu_op and has_inst_target) else 0
+    row["ops_dom09_any_cnt"] = (2 if has_inst_target else 1) if is_edu_op else 0
+    row["ops_actor_mean_coherence"] = 1.0 if (is_edu_op and etype_val in (1, 5, 6)) else 0.0
+    row["ops_target_mean_coherence"] = 1.0 if (is_edu_op and has_inst_target) else 0.0
+    row["ops_any_coherent"] = 1 if (is_edu_op and (etype_val in (1, 5, 6) or has_inst_target)) else 0
+    row["ops_total_org_count"] = (3 if has_inst_target else 1) if is_edu_op else 1
+    row["ops_total_domain_mentions"] = (3 if has_inst_target else 1) if is_edu_op else 1
 
     # Non-leaking DHET provincial context
     unique_pset = dhet_df[["institution_code", "sector_type", "province"]].drop_duplicates()
@@ -292,19 +299,38 @@ def render() -> None:
     )
 
     st.markdown("#### Quick Judge Demo Presets")
+    st.caption(
+        "Judge Walkthrough: Click presets 3 → 2 → 1 to see how escalation risk, "
+        "local SHAP drivers, and 4-party mediation actions shift in real time."
+    )
     b1, b2, b3 = st.columns(3)
     with b1:
-        if st.button(":material/warning: " + PRESETS["cput_97m"]["label"], width="stretch", key="btn_preset_cput"):
-            _apply_preset("cput_97m")
+        st.button(
+            ":material/warning: " + PRESETS["cput_97m"]["label"],
+            width="stretch",
+            key="btn_preset_cput",
+            on_click=_apply_preset,
+            args=("cput_97m",),
+        )
     with b2:
-        if st.button(":material/account_balance: " + PRESETS["nsfas_bottleneck"]["label"], width="stretch", key="btn_preset_nsfas"):
-            _apply_preset("nsfas_bottleneck")
+        st.button(
+            ":material/account_balance: " + PRESETS["nsfas_bottleneck"]["label"],
+            width="stretch",
+            key="btn_preset_nsfas",
+            on_click=_apply_preset,
+            args=("nsfas_bottleneck",),
+        )
     with b3:
-        if st.button(":material/verified: " + PRESETS["routine_demo"]["label"], width="stretch", key="btn_preset_routine"):
-            _apply_preset("routine_demo")
+        st.button(
+            ":material/verified: " + PRESETS["routine_demo"]["label"],
+            width="stretch",
+            key="btn_preset_routine",
+            on_click=_apply_preset,
+            args=("routine_demo",),
+        )
 
     st.divider()
-    ctrl_col, res_col = st.columns([1.05, 1.35], gap="large")
+    ctrl_col, res_col = st.columns([1.0, 1.4], gap="large")
 
     inst_options = sorted(INSTITUTION_GEO_LOOKUP.keys())
     with ctrl_col:
@@ -322,26 +348,7 @@ def render() -> None:
             key="sim_cal",
         )
         st.selectbox("Action / protest structure (SCAD etype)", list(ETYPE_MAP.keys()), key="sim_etype")
-        st.selectbox(
-            "Categorical locality type (locnum — not a count)",
-            options=list(LOCNUM_CATEGORIES.keys()),
-            format_func=lambda k: LOCNUM_CATEGORIES[k],
-            key="sim_locnum",
-        )
-        st.slider("Participant magnitude tier (SCAD npart: 1 = <10, 4 = 1 001–10 000, 7 = >1M)", 1, 7, key="sim_npart")
-
-        t1, t2 = st.columns(2)
-        with t1:
-            st.checkbox("National gov / DHET / NSFAS target", key="sim_cgov")
-            st.checkbox("OP Domain 09 (Education) actors", key="sim_edu_actor")
-        with t2:
-            st.checkbox("Regional / municipal gov target", key="sim_rgov")
-            st.checkbox("Known DHET institution named", key="sim_dhet_mention")
-
-        st.slider("Prior local protest count (past events at campus/city)", 0, 30, key="sim_hist_loc_n")
         st.slider("Prior local escalation rate (past < event date)", 0.0, 1.0, step=0.05, key="sim_hist_loc_rate")
-        st.slider("National protest momentum (past 90 days)", 0, 40, key="sim_hist_nat_90d")
-
         ew_thresh = st.slider(
             "Early-warning sensitivity threshold (default 0.30)",
             min_value=0.20,
@@ -351,6 +358,26 @@ def render() -> None:
             key="sim_thresh",
         )
 
+        with st.expander("Advanced Scenario Parameters", expanded=False):
+            st.selectbox(
+                "Categorical locality type (locnum — not a count)",
+                options=list(LOCNUM_CATEGORIES.keys()),
+                format_func=lambda k: LOCNUM_CATEGORIES[k],
+                key="sim_locnum",
+            )
+            st.slider(
+                "Participant magnitude tier (SCAD npart: 1 = <10, 4 = 1 001–10 000, 7 = >1M)",
+                1,
+                7,
+                key="sim_npart",
+            )
+            st.checkbox("National gov / DHET / NSFAS target", key="sim_cgov")
+            st.checkbox("Regional / municipal gov target", key="sim_rgov")
+            st.checkbox("OP Domain 09 (Education) actors", key="sim_edu_actor")
+            st.checkbox("Known DHET institution named", key="sim_dhet_mention")
+            st.slider("Prior local protest count (past events at campus/city)", 0, 30, key="sim_hist_loc_n")
+            st.slider("National protest momentum (past 90 days)", 0, 40, key="sim_hist_nat_90d")
+
     # Run live inference
     scenario_row, prov, lat, lon = _build_scad_scenario_row(scad_df, scad_cols, dhet_df)
     scad_prob = float(scad_pipe.predict_proba(scenario_row)[:, 1][0])
@@ -359,12 +386,18 @@ def render() -> None:
     if scad_prob >= max(ew_thresh + 0.20, 0.50):
         tier_label = "Critical Early-Warning Alert"
         callout_var = "critical"
+        lead_class = "lead-critical"
+        lead_text = "Recommended Response Lead Time: Immediate (≤24 h) — Executive & Insurer Risk-Mitigation Desk"
     elif scad_prob >= ew_thresh:
         tier_label = "Elevated Risk — Proactive Mediation Triggered"
         callout_var = "warn"
+        lead_class = "lead-elevated"
+        lead_text = "Recommended Response Lead Time: Proactive (24–48 h) — Joint SRC–DHET–NSFAS Mediation"
     else:
         tier_label = "Low Risk — Routine Monitoring"
         callout_var = "good"
+        lead_class = "lead-low"
+        lead_text = "Recommended Response Lead Time: Routine — Standard Campus Liaison & Monitoring"
 
     # Lookup live CV performance at active threshold
     th_row = metrics_df[
@@ -390,9 +423,10 @@ def render() -> None:
             f"**Institution:** `{st.session_state['sim_inst']}` ({prov}) &nbsp;&nbsp; {risk_badge_html(tier_label)}",
             unsafe_allow_html=True,
         )
+        st.html(f'<div class="cs-lead-banner {lead_class}">{html.escape(lead_text)}</div>')
         st.caption(thresh_caption)
 
-        g1, g2 = st.columns([1.4, 1.0])
+        g1, g2 = st.columns([1.45, 1.0])
         with g1:
             fig_gauge = go.Figure(
                 go.Indicator(
@@ -402,7 +436,11 @@ def render() -> None:
                     delta={"reference": round(ew_thresh * 100, 1), "increasing": {"color": CRITICAL_RED}, "decreasing": {"color": LOW_GREEN}},
                     title={"text": "SCAD Escalation Probability", "font": {"size": 14, "color": NAVY}},
                     gauge={
-                        "axis": {"range": [0, 100]},
+                        "axis": {
+                            "range": [0, 100],
+                            "tickvals": [0, 20, 40, 60, 80, 100],
+                            "tickfont": {"size": 11},
+                        },
                         "bar": {"color": CRITICAL_RED if scad_prob >= ew_thresh else LOW_GREEN},
                         "steps": [
                             {"range": [0, ew_thresh * 100], "color": "#ECFDF5"},
@@ -413,13 +451,18 @@ def render() -> None:
                     },
                 )
             )
-            fig_gauge.update_layout(height=250, margin=dict(l=20, r=20, t=42, b=10), paper_bgcolor="#FFFFFF")
-            st.plotly_chart(fig_gauge, width="stretch", alt="Gauge displaying SCAD escalation probability against early-warning threshold")
+            fig_gauge.update_layout(height=255, margin=dict(l=34, r=40, t=44, b=14), paper_bgcolor="#FFFFFF")
+            st.plotly_chart(
+                fig_gauge,
+                width="stretch",
+                config=PLOTLY_CONFIG,
+                alt="Gauge displaying SCAD escalation probability against early-warning threshold",
+            )
 
         with g2:
-            st.metric("Regional ACLED Riot Context", fmt_pct(acled_riot_prob * 100), help="Complementary LightGBM violent-riot probability using provincial & calendar context.")
+            st.metric("ACLED Regional Riot", fmt_pct(acled_riot_prob * 100), help="Complementary LightGBM violent-riot probability using provincial & calendar context.")
             prov_dmg = float(dhet_df.loc[dhet_df["province"] == prov, "damage_cost_zar"].sum())
-            st.metric(f"{prov} Historical DHET Damage", fmt_zar(prov_dmg, 0), help="Verified cumulative DHET/SA News disclosures in this province (1994–2021).")
+            st.metric(f"{prov} DHET Loss", fmt_zar(prov_dmg, 0), help="Verified cumulative DHET/SA News disclosures in this province (1994–2021).")
             st.metric("Active Threshold", f"{ew_thresh:.2f}", delta="Early-Warning Mode" if ew_thresh <= 0.35 else "Standard Mode")
 
         # Live Local SHAP Chart
@@ -436,13 +479,20 @@ def render() -> None:
                 marker_color=[CRITICAL_RED if v > 0 else LOW_GREEN for v in local_plot_df["shap_value"]],
                 text=[f"{v:+.3f}" for v in local_plot_df["shap_value"]],
                 textposition="outside",
+                cliponaxis=False,
             )
         )
         fig_shap.add_vline(x=0, line_color="#94A3B8", line_width=1)
-        apply_plotly_theme(fig_shap, height=310, title="Live Local SHAP Explanation (Drivers Pushing Escalation Risk Up / Down)")
+        apply_plotly_theme(fig_shap, height=320, title="Live Local SHAP Drivers (Up / Down Contribution)", legend_bottom=False)
+        fig_shap.update_layout(showlegend=False, margin=dict(l=215, r=66, t=54, b=48))
         max_abs = max(float(local_plot_df["abs_shap"].max()), 0.02)
-        fig_shap.update_xaxes(range=[-max_abs * 1.35, max_abs * 1.35], title="SHAP contribution to P(escalation)")
-        st.plotly_chart(fig_shap, width="stretch", alt="Diverging bar chart of live local SHAP drivers for the active scenario")
+        fig_shap.update_xaxes(range=[-max_abs * 1.48, max_abs * 1.48], title="SHAP contribution to P(escalation)")
+        st.plotly_chart(
+            fig_shap,
+            width="stretch",
+            config=PLOTLY_CONFIG,
+            alt="Diverging bar chart of live local SHAP drivers for the active scenario",
+        )
 
     # Dynamic 4-Party Non-Securitised Playbook
     st.markdown("### 4-Party Non-Securitised Early-Intervention Playbook")

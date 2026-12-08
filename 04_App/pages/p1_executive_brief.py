@@ -80,7 +80,7 @@ def render() -> None:
                 "Maps spatial hotspots, SA academic-calendar spikes (registration, NSFAS, exams), "
                 "and institutional financial exposure across 20 universities and 31 TVET colleges."
             )
-            st.caption("Explore on: Empirical Patterns & Financial Exposure")
+            st.caption("Explore on: Empirical Patterns & Map")
     with a2:
         with st.container(border=True, height="stretch"):
             scad_rf = metrics[(metrics["track"] == "Track_A_SCAD") & (metrics["eval_scope"] == "overall_5fold_cv") & (metrics["model"] == "RandomForest") & (metrics["threshold"] == 0.30)]
@@ -106,7 +106,7 @@ def render() -> None:
                 "Translates prevented infrastructure losses into tangible student opportunity costs: "
                 "residence beds, NSFAS bursary packages, and computer lab upgrades."
             )
-            st.caption("Explore on: Consequence & Awareness Calculator")
+            st.caption("Explore on: Awareness Calculator")
 
     st.markdown("### Four-Party Collaborative Intervention Loop")
     p1, p2, p3, p4 = st.columns(4)

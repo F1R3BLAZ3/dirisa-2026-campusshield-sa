@@ -1,0 +1,51 @@
+column_name,feature_group,leakage_role,use_in_X,description
+event_year,pre_incident_trigger,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+event_month,pre_incident_trigger,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+event_day_of_week,pre_incident_trigger,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+is_registration_month,pre_incident_trigger,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+prior_engagement_held_int,pre_incident_trigger,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+mediation_conducted_int,pre_incident_trigger,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+total_students,lagged_ops_or_grievance,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+funded_students,lagged_ops_or_grievance,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+funding_delays_count,lagged_ops_or_grievance,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+average_funding_delay_days,lagged_ops_or_grievance,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+outstanding_student_debt,lagged_ops_or_grievance,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+financially_excluded_students,lagged_ops_or_grievance,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+accommodation_capacity,lagged_ops_or_grievance,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+accommodation_demand,lagged_ops_or_grievance,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+accom_demand_capacity_ratio,lagged_ops_or_grievance,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+funding_delay_share,lagged_ops_or_grievance,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+financial_exclusion_rate,pre_incident_trigger,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+food_support_requests,lagged_ops_or_grievance,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+campus_service_complaints,lagged_ops_or_grievance,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+student_support_expenditure,lagged_ops_or_grievance,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+security_expenditure,lagged_ops_or_grievance,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+grievance_reporting_system_int,lagged_ops_or_grievance,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+mediation_services_available_int,lagged_ops_or_grievance,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+prev_month_grievances,lagged_ops_or_grievance,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+prev_month_src_grievances,lagged_ops_or_grievance,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+prev_month_mgmt_grievances,lagged_ops_or_grievance,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+primary_grievance,pre_incident_categorical,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+secondary_grievance,pre_incident_categorical,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+event_type,pre_incident_categorical,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+province,pre_incident_categorical,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+university_type,pre_incident_categorical,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+campus_setting,pre_incident_categorical,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+academic_period,pre_incident_categorical,allowed_feature,True,Pre-incident trigger or lagged campus operational metric (available_date <= event_start_date)
+property_damage_occurred,excluded_outcome_or_id,target,False,Primary binary target (simulated incident property damage)
+target_property_damage,excluded_outcome_or_id,target,False,Integer encoding of primary binary target
+estimated_property_damage,excluded_outcome_or_id,post_event_outcome_leakage,False,outcome_available_date — post-incident damage cost
+damage_severity,excluded_outcome_or_id,post_event_outcome_leakage,False,outcome_available_date — post-incident damage severity
+damaged_asset_category,excluded_outcome_or_id,post_event_outcome_leakage,False,outcome_available_date — damaged asset type
+academic_disruption,excluded_outcome_or_id,post_event_outcome_leakage,False,outcome_available_date — disruption outcome
+event_end_date,excluded_outcome_or_id,post_event_outcome_leakage,False,outcome_available_date — incident duration endpoint
+management_response,excluded_outcome_or_id,post_event_outcome_leakage,False,outcome_available_date — post-incident response
+agreement_reached,excluded_outcome_or_id,post_event_outcome_leakage,False,outcome_available_date — post-incident resolution
+insurance_claim_submitted,excluded_outcome_or_id,post_event_outcome_leakage,False,outcome_available_date — post-incident claim indicator
+event_outcome,excluded_outcome_or_id,post_event_outcome_leakage,False,outcome_available_date — overall event outcome
+outcome_available_date,excluded_outcome_or_id,metadata_timestamp,False,Post-event outcome publication timestamp
+event_id,excluded_outcome_or_id,identifier,False,Unique incident identifier
+primary_grievance_id,excluded_outcome_or_id,identifier,False,Foreign key to student grievances
+campus_id,excluded_outcome_or_id,identifier,False,Campus lookup key
+university_id,excluded_outcome_or_id,identifier,False,University lookup key
+available_date,excluded_outcome_or_id,metadata_timestamp,False,Monthly operations release timestamp used for backward join

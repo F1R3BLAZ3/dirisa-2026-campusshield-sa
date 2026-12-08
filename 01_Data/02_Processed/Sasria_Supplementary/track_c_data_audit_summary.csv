@@ -1,0 +1,6 @@
+Dataset,Raw Rows,Clean Unique Rows,Key Cleaning Notes
+university_operations.xlsx,22680,21600,"Deduplicated (campus_id, reporting_month); retained synthetic_data=True context"
+protest_incidents.csv,26250,25000,"Parsed sep=';', mixed dates, whitespace/casing in event_type"
+sasria_claims.csv,31500,30000,Cleaned 1 252 dirty R currency strings & mixed claim_status casing
+student_awareness_survey.csv,105000,100000,"Parsed sep=';', normalised channels, flagged UNKNOWN_CAM_* IDs"
+student_grievances.jsonl,157500,150000,Streamed 232 MB JSONL line-by-line; aggregated campus-month counts

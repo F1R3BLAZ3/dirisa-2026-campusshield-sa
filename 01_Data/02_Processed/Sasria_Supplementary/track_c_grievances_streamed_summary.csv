@@ -1,0 +1,22 @@
+metric_group,label,count
+category,Funding,39908
+category,Accommodation,28196
+category,Student debt,20020
+category,Campus services,16334
+category,Food support,13830
+category,Academic access,12337
+category,Communication,8875
+category,FUNDING,2920
+category,ACCOMMODATION,2153
+category,STUDENT DEBT,1541
+category,CAMPUS SERVICES,1220
+category,FOOD SUPPORT,1082
+category,ACADEMIC ACCESS,917
+category,COMMUNICATION,667
+resolution_status,Resolved,103108
+resolution_status,Partially Resolved,26146
+resolution_status,Unresolved,20088
+resolution_status,Pending,658
+stakeholder,management_participation,131958
+stakeholder,src_participation,92687
+stakeholder,sasria_participation,6758

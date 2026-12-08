@@ -1,0 +1,62 @@
+source_document,timeframe_period,institution_raw,institution_std,institution_code,sector_type,damage_cost_zar,notes
+SA_News_2016_Report,2015/16,North West,North-West University,NWU,University,151000000.0,Major property damage during 2015/16 protests
+SA_News_2016_Report,2015/16,KwaZulu-Natal,University of KwaZulu-Natal,UKZN,University,82000000.0,Protest damage including building burnings
+SA_News_2016_Report,2015/16,Western Cape,University of the Western Cape,UWC,University,46544446.0,Infrastructure damage during campus demonstrations
+SA_News_2016_Report,2015/16,Tshwane University of Technology,Tshwane University of Technology,TUT,University,5073747.73,Property damage across TUT campuses
+SA_News_2016_Report,2015/16,Zululand,University of Zululand,UNIZULU,University,4500000.0,Damage to campus facilities
+SA_News_2016_Report,2015/16,Cape Town,University of Cape Town,UCT,University,3200000.0,Vehicle and property arson/vandalism
+SA_News_2016_Report,2015/16,Free State,University of the Free State,UFS,University,2800000.0,Campus protest damages
+SA_News_2016_Report,2015/16,Limpopo,University of Limpopo,UL,University,1786294.52,Facility damages during unrest
+SA_News_2016_Report,2015/16,Wits,University of the Witwatersrand,WITS,University,1410223.0,Protest-related property destruction
+SA_News_2016_Report,2015/16,Cape Peninsula University of Technology,Cape Peninsula University of Technology,CPUT,University,689850.14,Vandalism to university assets
+SA_News_2016_Report,2015/16,Stellenbosch,Stellenbosch University,SU,University,352000.0,Minor property damages
+SA_News_2016_Report,2015/16,Walter Sisulu,Walter Sisulu University,WSU,University,351287.19,Property damage
+SA_News_2016_Report,2015/16,Johannesburg,University of Johannesburg,UJ,University,345000.0,Minor campus damages
+SA_News_2016_Report,2015/16,Rhodes,Rhodes University,RU,University,250000.0,Facility damages
+DHET_2021_Vandalisation_Report,2020/21,UKZN,University of KwaZulu-Natal,UKZN,University,27388914.25,2020 student protests property damage and building burnings (repairs Jul 2020-Feb 2021)
+DHET_2021_Vandalisation_Report,2020/21,CPUT,Cape Peninsula University of Technology,CPUT,University,2940000.0,"Fire extinguisher/hose vandalism (R250k) & prefab classroom arson (R2.69M, incl. R1.2M still to be spent)"
+DHET_2021_Vandalisation_Report,2020/21,CUT,Central University of Technology,CUT,University,1457201.84,2020 violent protest incidents on Bloemfontein and Welkom campuses (repairs completed 2020)
+DHET_2021_Vandalisation_Report,2020/21,UFH,University of Fort Hare,UFH,University,468000.0,"Vandalism in March & December 2020 (R68k completed, R400k due July 2021)"
+DHET_2021_Vandalisation_Report,2020/21,UJ,University of Johannesburg,UJ,University,202826.3,7 reported cases of vandalism
+DHET_2021_Vandalisation_Report,2020/21,UWC,University of the Western Cape,UWC,University,166007.5,2 cases of vandalism and theft
+DHET_2021_Vandalisation_Report,2020/21,Univen,University of Venda,UV,University,133227.5,3 cases of vandalism during November 2020 student protests
+DHET_2021_Vandalisation_Report,2020/21,SMU,Sefako Makgatho Health Sciences University,SMU,University,30220.0,6 cases of vandalism during June 2020 student protests
+DHET_2021_Vandalisation_Report,2020/21,Rhodes,Rhodes University,RU,University,5000.0,Minor vandalisation cases due to burglary or forced entry
+DHET_2014_Parliamentary_Reply,2005-2014,University of Fort Hare,University of Fort Hare,UFH,University,1200000.0,Cumulative reported protest damages 2005-2014
+DHET_2014_Parliamentary_Reply,2005-2014,University of Free State,University of the Free State,UFS,University,885268.0,Cumulative reported protest damages 2005-2014
+DHET_2014_Parliamentary_Reply,2005-2014,University of KwaZulu-Natal,University of KwaZulu-Natal,UKZN,University,756497.0,Cumulative reported protest damages 2005-2014
+DHET_2014_Parliamentary_Reply,2005-2014,Mangosuthu University of Technology,Mangosuthu University of Technology,MUT,University,250000.0,Cumulative reported protest damages 2005-2014
+DHET_2014_Parliamentary_Reply,2005-2014,Cape Peninsula University of Technology,Cape Peninsula University of Technology,CPUT,University,168950.0,Cumulative reported protest damages 2005-2014
+DHET_2014_Parliamentary_Reply,2005-2014,Central University of Technology,Central University of Technology,CUT,University,81367.0,Cumulative reported protest damages 2005-2014
+DHET_2014_Parliamentary_Reply,2005-2014,Nelson Mandela Metropolitan University,Nelson Mandela Metropolitan University,NMMU,University,12000.0,Cumulative reported protest damages 2005-2014
+DHET_2014_Parliamentary_Reply,1994-2014,Buffalo,Buffalo City TVET College,TVET-BUFFALO-CITY,TVET,19090.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Capricorn,Capricorn TVET College,TVET-CAPRICORN,TVET,120372.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Central Johannesburg,Central Johannesburg TVET College,TVET-CJC,TVET,32000.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Coastal,Coastal KZN TVET College,TVET-COASTAL,TVET,2655000.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,College of Cape Town,College of Cape Town TVET College,TVET-CAPETOWN,TVET,458960.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Ehlanzeni,Ehlanzeni TVET College,TVET-EHLANZENI,TVET,903812.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Elangeni,Elangeni TVET College,TVET-ELANGENI,TVET,260000.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Esayidi,Esayidi TVET College,TVET-ESAYIDI,TVET,405100.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,False Bay,False Bay TVET College,TVET-FALSE-BAY,TVET,165532.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Goldfields,Goldfields TVET College,TVET-GOLDFIELDS,TVET,27922.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Ikhala,Ikhala TVET College,TVET-IKHALA,TVET,7500.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Ingwe,Ingwe TVET College,TVET-INGWE,TVET,61550.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,King Hintsa,King Hintsa TVET College,TVET-KING-HINTSA,TVET,284961.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Lephalale,Lephalale TVET College,TVET-LEPHALALE,TVET,1500.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Letaba,Letaba TVET College,TVET-LETABA,TVET,16500.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Lovedale,Lovedale TVET College,TVET-LOVEDALE,TVET,34815.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Mnambithi,Mnambithi TVET College,TVET-MNAMBITHI,TVET,5000.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Mopani,Mopani South East TVET College,TVET-MOPANI,TVET,20152.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Mthashana,Mthashana TVET College,TVET-MTHASHANA,TVET,18500.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Northlink,Northlink TVET College,TVET-NORTHLINK,TVET,207410.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Orbit,Orbit TVET College,TVET-ORBIT,TVET,5000.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Port Elizabeth,Port Elizabeth TVET College,TVET-PE,TVET,20770.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Sekhukhune,Sekhukhune TVET College,TVET-SEKHUKHUNE,TVET,197050.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Taletso,Taletso TVET College,TVET-TALETSO,TVET,27455.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Tshwane South,Tshwane South TVET College,TVET-TSHWANE-SOUTH,TVET,125106.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Umfolozi,Umfolozi TVET College,TVET-UMFOLOZI,TVET,1200.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Umngungundlovu,Umngungundlovu TVET College,TVET-UMNGUNGUNDLOVU,TVET,2507689.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Vhembe,Vhembe TVET College,TVET-VHEMBE,TVET,96701.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Vuselela,Vuselela TVET College,TVET-VUSELELA,TVET,234600.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,Waterberg,Waterberg TVET College,TVET-WATERBERG,TVET,381494.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)
+DHET_2014_Parliamentary_Reply,1994-2014,West Coast,West Coast TVET College,TVET-WEST-COAST,TVET,30436.0,Reported student protest infrastructure damages 1994-2014 (Question 1021)

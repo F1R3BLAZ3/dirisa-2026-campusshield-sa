@@ -1,0 +1,206 @@
+<mxfile host="Electron">
+  <diagram name="Page-1" id="53zSAhqf3WsHrVotOqFN">
+    <mxGraphModel dx="1027" dy="674" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <UserObject label="" plantUmlData="{&#xa;  &quot;data&quot;: &quot;@startuml\nskinparam componentStyle rectangle\nskinparam shadowing false\nskinparam defaultFontName Arial\nskinparam defaultFontSize 12\nskinparam ArrowColor #1E3A5F\nskinparam ArrowThickness 1.5\n\ntitle CampusShield SA - Technical Pipeline Architecture\n\npackage \&quot;1. Raw Data Ingestion\&quot; as ing #F4F7FA {\n  [SCAD Events\\n(1,133 records, 1990-2017)] as scad_ev\n  [SCAD-OPs\\n(Organisational Properties)] as scad_ops\n  [DHET &amp; Sasria Context\\n(Repair Costs &amp; Loss Trends)] as dhet_sas\n  [ACLED South Africa\\n(Post-2017 Protest Data)] as acled\n}\n\npackage \&quot;2. Cleaning &amp; Harmonisation\&quot; as prep #EEF6EE {\n  [Deduplicate (sublocal = 1)\\nAudit Candidates &amp; Flags] as dedup\n  [Aggregate SCAD-OPs by eventid\\n&amp; Standardise Institutions] as join_std\n}\n\npackage \&quot;3. EDA &amp; Feature Engineering\&quot; as feat #FFF8EB {\n  [Temporal &amp; Escalation EDA\\n(Peaceful vs. Escalated)] as eda\n  [Pre-Escalation Features\\n(Calendar, Grievances, Scale)] as feats\n}\n\npackage \&quot;4. Interpretable Modelling\&quot; as mod #F3EFFB {\n  [Binary Escalation Classifiers\\n(Logistic, RF, LightGBM)] as clf\n  [Stratified CV &amp; SHAP\\n(Recall / PR-AUC / Explainability)] as eval\n}\n\npackage \&quot;5. Operational Delivery\&quot; as deliv #EBF5FB {\n  [CampusShield SA Streamlit App\\n(Risk, Triggers &amp; Awareness)] as app\n  [Four-Party Governance Loop\\n(Sasria, SRC, Uni, Students)] as gov\n}\n\nscad_ev --&gt; dedup\nscad_ops --&gt; join_std\ndhet_sas --&gt; join_std\nacled --&gt; join_std\ndedup --&gt; join_std : eventid\n\njoin_std --&gt; eda\neda --&gt; feats : Leakage-Free Inputs\n\nfeats --&gt; clf\nclf --&gt; eval\n\neval --&gt; app : Risk Scores &amp; SHAP\napp --&gt; gov : Early Mediation Alerts\n@enduml&quot;,&#xa;  &quot;config&quot;: null&#xa;}" id="2QP_iacjn760v3FESMoS-1">
+          <mxCell connectable="0" parent="1" style="group;transparentBounds=1;editIcon=1;lockedGroup=0;groupPadding=10;" vertex="1">
+            <mxGeometry as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="1. Raw Data Ingestion" plantUmlId="c_0" plantUmlBaseStyle="shape=folder;tabWidth=151;tabHeight=23;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#F4F7FA;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontStyle=1;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=2;spacingTop=-4;shadow=0;fontFamily=Arial;" plantUmlBaseValue="1. Raw Data Ingestion" id="2QP_iacjn760v3FESMoS-2">
+          <mxCell parent="2QP_iacjn760v3FESMoS-1" style="shape=folder;tabWidth=151;tabHeight=23;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#F4F7FA;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontStyle=1;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=2;spacingTop=-4;shadow=0;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="95" width="1002" x="30" y="67.95" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="SCAD Events&#xa;(1,133 records, 1990-2017)" plantUmlId="n_1" plantUmlBaseStyle="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" plantUmlBaseValue="SCAD Events&#xa;(1,133 records, 1990-2017)" id="2QP_iacjn760v3FESMoS-3">
+          <mxCell parent="2QP_iacjn760v3FESMoS-2" style="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="49" width="221" x="15" y="34" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="SCAD-OPs&#xa;(Organisational Properties)" plantUmlId="n_2" plantUmlBaseStyle="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" plantUmlBaseValue="SCAD-OPs&#xa;(Organisational Properties)" id="2QP_iacjn760v3FESMoS-4">
+          <mxCell parent="2QP_iacjn760v3FESMoS-2" style="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="49" width="218" x="271" y="34" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="DHET &amp; Sasria Context&#xa;(Repair Costs &amp; Loss Trends)" plantUmlId="n_3" plantUmlBaseStyle="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" plantUmlBaseValue="DHET &amp; Sasria Context&#xa;(Repair Costs &amp; Loss Trends)" id="2QP_iacjn760v3FESMoS-5">
+          <mxCell parent="2QP_iacjn760v3FESMoS-2" style="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="49" width="230" x="524" y="34" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="ACLED South Africa&#xa;(Post-2017 Protest Data)" plantUmlId="n_4" plantUmlBaseStyle="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" plantUmlBaseValue="ACLED South Africa&#xa;(Post-2017 Protest Data)" id="2QP_iacjn760v3FESMoS-6">
+          <mxCell parent="2QP_iacjn760v3FESMoS-2" style="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="49" width="198" x="789" y="34" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="2. Cleaning &amp;amp; Harmonisation" plantUmlId="c_5" plantUmlBaseStyle="shape=folder;tabWidth=194;tabHeight=23;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#EEF6EE;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontStyle=1;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=2;spacingTop=-4;shadow=0;fontFamily=Arial;" plantUmlBaseValue="2. Cleaning &amp;amp; Harmonisation" id="2QP_iacjn760v3FESMoS-7">
+          <mxCell parent="2QP_iacjn760v3FESMoS-1" style="shape=folder;tabWidth=194;tabHeight=23;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#EEF6EE;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontStyle=1;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=2;spacingTop=-4;shadow=0;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="220" width="376.01" x="286.47" y="187.45" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Deduplicate (sublocal = 1)&#xa;Audit Candidates &amp; Flags" plantUmlId="n_6" plantUmlBaseStyle="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" plantUmlBaseValue="Deduplicate (sublocal = 1)&#xa;Audit Candidates &amp; Flags" id="2QP_iacjn760v3FESMoS-8">
+          <mxCell parent="2QP_iacjn760v3FESMoS-7" style="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="49" width="207" x="15" y="34" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Aggregate SCAD-OPs by eventid&#xa;&amp; Standardise Institutions" plantUmlId="n_7" plantUmlBaseStyle="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" plantUmlBaseValue="Aggregate SCAD-OPs by eventid&#xa;&amp; Standardise Institutions" id="2QP_iacjn760v3FESMoS-9">
+          <mxCell parent="2QP_iacjn760v3FESMoS-7" style="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="49" width="245" x="116.01" y="159" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="eventid" plantUmlId="e_21" plantUmlBaseStyle="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;labelBackgroundColor=#FFFFFF;labelPosition=right;align=left;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=0;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="eventid" id="2QP_iacjn760v3FESMoS-23">
+          <mxCell edge="1" parent="2QP_iacjn760v3FESMoS-7" source="2QP_iacjn760v3FESMoS-8" style="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;labelBackgroundColor=#FFFFFF;labelPosition=right;align=left;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=0;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="2QP_iacjn760v3FESMoS-9">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="1" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="3. EDA &amp;amp; Feature Engineering" plantUmlId="c_8" plantUmlBaseStyle="shape=folder;tabWidth=202;tabHeight=23;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#FFF8EB;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontStyle=1;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=2;spacingTop=-4;shadow=0;fontFamily=Arial;" plantUmlBaseValue="3. EDA &amp;amp; Feature Engineering" id="2QP_iacjn760v3FESMoS-10">
+          <mxCell parent="2QP_iacjn760v3FESMoS-1" style="shape=folder;tabWidth=202;tabHeight=23;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#FFF8EB;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontStyle=1;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=2;spacingTop=-4;shadow=0;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="220" width="291" x="741" y="320" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Temporal &amp; Escalation EDA&#xa;(Peaceful vs. Escalated)" plantUmlId="n_9" plantUmlBaseStyle="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" plantUmlBaseValue="Temporal &amp; Escalation EDA&#xa;(Peaceful vs. Escalated)" id="2QP_iacjn760v3FESMoS-11">
+          <mxCell parent="2QP_iacjn760v3FESMoS-10" style="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="49" width="214" x="34.41" y="34" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Pre-Escalation Features&#xa;(Calendar, Grievances, Scale)" plantUmlId="n_10" plantUmlBaseStyle="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" plantUmlBaseValue="Pre-Escalation Features&#xa;(Calendar, Grievances, Scale)" id="2QP_iacjn760v3FESMoS-12">
+          <mxCell parent="2QP_iacjn760v3FESMoS-10" style="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="49" width="234" x="29" y="159" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Leakage-Free Inputs" plantUmlId="e_23" plantUmlBaseStyle="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;labelBackgroundColor=#FFFFFF;labelPosition=right;align=left;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=0;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="Leakage-Free Inputs" id="2QP_iacjn760v3FESMoS-25">
+          <mxCell edge="1" parent="2QP_iacjn760v3FESMoS-10" source="2QP_iacjn760v3FESMoS-11" style="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;labelBackgroundColor=#FFFFFF;labelPosition=right;align=left;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=0;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="2QP_iacjn760v3FESMoS-12">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="1" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="4. Interpretable Modelling" plantUmlId="c_11" plantUmlBaseStyle="shape=folder;tabWidth=183;tabHeight=23;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#F3EFFB;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontStyle=1;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=2;spacingTop=-4;shadow=0;fontFamily=Arial;" plantUmlBaseValue="4. Interpretable Modelling" id="2QP_iacjn760v3FESMoS-13">
+          <mxCell parent="2QP_iacjn760v3FESMoS-1" style="shape=folder;tabWidth=183;tabHeight=23;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#F3EFFB;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontStyle=1;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=2;spacingTop=-4;shadow=0;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="204" width="285" x="414" y="470" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Binary Escalation Classifiers&#xa;(Logistic, RF, LightGBM)" plantUmlId="n_12" plantUmlBaseStyle="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" plantUmlBaseValue="Binary Escalation Classifiers&#xa;(Logistic, RF, LightGBM)" id="2QP_iacjn760v3FESMoS-14">
+          <mxCell parent="2QP_iacjn760v3FESMoS-13" style="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="49" width="230" x="22.23" y="34" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Stratified CV &amp; SHAP&#xa;(Recall / PR-AUC / Explainability)" plantUmlId="n_13" plantUmlBaseStyle="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" plantUmlBaseValue="Stratified CV &amp; SHAP&#xa;(Recall / PR-AUC / Explainability)" id="2QP_iacjn760v3FESMoS-15">
+          <mxCell parent="2QP_iacjn760v3FESMoS-13" style="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="49" width="255" x="15" y="143" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="e_25" plantUmlBaseStyle="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=0;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="2QP_iacjn760v3FESMoS-27">
+          <mxCell edge="1" parent="2QP_iacjn760v3FESMoS-13" source="2QP_iacjn760v3FESMoS-14" style="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=0;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="2QP_iacjn760v3FESMoS-15">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="5. Operational Delivery" plantUmlId="c_14" plantUmlBaseStyle="shape=folder;tabWidth=163;tabHeight=23;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#EBF5FB;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontStyle=1;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=2;spacingTop=-4;shadow=0;fontFamily=Arial;" plantUmlBaseValue="5. Operational Delivery" id="2QP_iacjn760v3FESMoS-16">
+          <mxCell parent="2QP_iacjn760v3FESMoS-1" style="shape=folder;tabWidth=163;tabHeight=23;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#EBF5FB;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontStyle=1;fontColor=#000000;align=left;verticalAlign=top;spacingLeft=2;spacingTop=-4;shadow=0;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="220" width="312.61" x="57.389999999999986" y="487.47" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="CampusShield SA Streamlit App&#xa;(Risk, Triggers &amp; Awareness)" plantUmlId="n_15" plantUmlBaseStyle="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" plantUmlBaseValue="CampusShield SA Streamlit App&#xa;(Risk, Triggers &amp; Awareness)" id="2QP_iacjn760v3FESMoS-17">
+          <mxCell parent="2QP_iacjn760v3FESMoS-16" style="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="49" width="242" x="34" y="34" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Four-Party Governance Loop&#xa;(Sasria, SRC, Uni, Students)" plantUmlId="n_16" plantUmlBaseStyle="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" plantUmlBaseValue="Four-Party Governance Loop&#xa;(Sasria, SRC, Uni, Students)" id="2QP_iacjn760v3FESMoS-18">
+          <mxCell parent="2QP_iacjn760v3FESMoS-16" style="rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#F1F1F1;strokeColor=#181818;fontSize=12;whiteSpace=wrap;shadow=0;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="49" width="232" x="38.61" y="159" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Early Mediation Alerts" plantUmlId="e_27" plantUmlBaseStyle="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;labelBackgroundColor=#FFFFFF;labelPosition=right;align=left;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=0;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="Early Mediation Alerts" id="2QP_iacjn760v3FESMoS-29">
+          <mxCell edge="1" parent="2QP_iacjn760v3FESMoS-16" source="2QP_iacjn760v3FESMoS-17" style="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;labelBackgroundColor=#FFFFFF;labelPosition=right;align=left;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=0;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="2QP_iacjn760v3FESMoS-18">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="1" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="e_17" plantUmlBaseStyle="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=0;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="2QP_iacjn760v3FESMoS-19">
+          <mxCell edge="1" parent="2QP_iacjn760v3FESMoS-1" source="2QP_iacjn760v3FESMoS-3" style="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=0;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="2QP_iacjn760v3FESMoS-8">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="230" y="210" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="e_18" plantUmlBaseStyle="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=1;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="2QP_iacjn760v3FESMoS-20">
+          <mxCell edge="1" parent="2QP_iacjn760v3FESMoS-1" source="2QP_iacjn760v3FESMoS-4" style="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=1;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="2QP_iacjn760v3FESMoS-9">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="410" y="163.95" />
+                <mxPoint x="525.97" y="178.99" />
+                <mxPoint x="525.97" y="194.66000000000003" />
+                <mxPoint x="525.97" y="245.95" />
+                <mxPoint x="525.97" y="308.45" />
+              </Array>
+              <mxPoint x="410" y="150.95" as="sourcePoint" />
+              <mxPoint x="500.48" y="346.45" as="targetPoint" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="e_19" plantUmlBaseStyle="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=1;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="2QP_iacjn760v3FESMoS-21">
+          <mxCell edge="1" parent="2QP_iacjn760v3FESMoS-1" source="2QP_iacjn760v3FESMoS-5" style="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=1;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="2QP_iacjn760v3FESMoS-9">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="669" y="163.95" />
+                <mxPoint x="669" y="178.99" />
+                <mxPoint x="549.86" y="194.66000000000003" />
+                <mxPoint x="549.86" y="245.95" />
+                <mxPoint x="549.86" y="308.45" />
+              </Array>
+              <mxPoint x="669" y="150.95" as="sourcePoint" />
+              <mxPoint x="549.48" y="346.45" as="targetPoint" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="e_20" plantUmlBaseStyle="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=1;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="2QP_iacjn760v3FESMoS-22">
+          <mxCell edge="1" parent="2QP_iacjn760v3FESMoS-1" source="2QP_iacjn760v3FESMoS-6" style="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=1;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="2QP_iacjn760v3FESMoS-9">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="918" y="163.95" />
+                <mxPoint x="918" y="178.99" />
+                <mxPoint x="590.89" y="194.66000000000003" />
+                <mxPoint x="590.89" y="245.95" />
+                <mxPoint x="590.89" y="308.45" />
+              </Array>
+              <mxPoint x="918" y="150.95" as="sourcePoint" />
+              <mxPoint x="598.48" y="346.45" as="targetPoint" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="e_22" plantUmlBaseStyle="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=0;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="2QP_iacjn760v3FESMoS-24">
+          <mxCell edge="1" parent="2QP_iacjn760v3FESMoS-1" source="2QP_iacjn760v3FESMoS-9" style="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=0;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="2QP_iacjn760v3FESMoS-11">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="524.98" y="440" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" plantUmlId="e_24" plantUmlBaseStyle="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=0;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="" id="2QP_iacjn760v3FESMoS-26">
+          <mxCell edge="1" parent="2QP_iacjn760v3FESMoS-1" source="2QP_iacjn760v3FESMoS-12" style="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=0;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="2QP_iacjn760v3FESMoS-14">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Risk Scores &amp;amp; SHAP" plantUmlId="e_26" plantUmlBaseStyle="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;labelBackgroundColor=#FFFFFF;labelPosition=right;align=left;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=0;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" plantUmlBaseValue="Risk Scores &amp;amp; SHAP" id="2QP_iacjn760v3FESMoS-28">
+          <mxCell edge="1" parent="2QP_iacjn760v3FESMoS-1" source="2QP_iacjn760v3FESMoS-15" style="strokeColor=#1E3A5F;fontColor=#000000;fontSize=12;html=1;labelBackgroundColor=#FFFFFF;labelPosition=right;align=left;endArrow=classicThin;endFill=1;strokeWidth=1.5;fontFamily=Arial;curved=0;rounded=0;endSize=6;sourcePerimeterSpacing=0;targetPerimeterSpacing=0;" target="2QP_iacjn760v3FESMoS-17">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="1" y="-8" as="offset" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="CampusShield SA - Technical Pipeline Architecture" plantUmlId="title_28" plantUmlBaseStyle="text;html=1;fillColor=none;strokeColor=none;fontSize=14;fontStyle=1;fontColor=#000000;align=center;verticalAlign=middle;fontFamily=Arial;" plantUmlBaseValue="CampusShield SA - Technical Pipeline Architecture" id="2QP_iacjn760v3FESMoS-30">
+          <mxCell parent="2QP_iacjn760v3FESMoS-1" style="text;html=1;fillColor=none;strokeColor=none;fontSize=14;fontStyle=1;fontColor=#000000;align=center;verticalAlign=middle;fontFamily=Arial;" vertex="1">
+            <mxGeometry height="24" width="387" x="338" y="30.000000000000004" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

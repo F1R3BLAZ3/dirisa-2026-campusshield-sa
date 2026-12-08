@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.venv/
+venv/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Google Drive virtual Workspace shortcut files cannot be read directly by Git
+*.gdoc
+*.gsheet
+*.gslides
+
+# Exclude raw datasets while keeping processed tables, notebooks, models, and the Streamlit app
+01_Data/01_Raw/

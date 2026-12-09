@@ -1,0 +1,5 @@
+model,eval_scope,cohort_label,threshold,n_samples,n_positives,positive_rate,recall_mean,recall_std,pr_auc_mean,pr_auc_std,roc_auc_mean,roc_auc_std,f1_mean,f1_std,precision_mean,precision_std,pooled_recall,pooled_precision,pooled_pr_auc,pooled_roc_auc
+HistGradientBoosting,overall_22109,Full ACLED Benchmark (n = 22 109),0.3,22109,8659,0.3917,0.8264,0.0095,0.6758,0.0083,0.7657,0.0049,0.65,0.0032,0.5357,0.003,0.8264,0.5357,0.6751,0.7656
+HistGradientBoosting,overall_22109,Full ACLED Benchmark (n = 22 109),0.5,22109,8659,0.3917,0.533,0.012,0.6758,0.0083,0.7657,0.0049,0.59,0.008,0.6609,0.0037,0.533,0.6609,0.6751,0.7656
+HistGradientBoosting,higher_ed_screened_2022,Higher-Ed Screened Subset (n = 2 022),0.3,2022,763,0.3773,0.6445,0.0489,0.5838,0.0298,0.6848,0.0239,0.5658,0.0368,0.505,0.0362,0.6461,0.5067,0.5809,0.6868
+HistGradientBoosting,higher_ed_screened_2022,Higher-Ed Screened Subset (n = 2 022),0.5,2022,763,0.3773,0.2958,0.0271,0.5838,0.0298,0.6848,0.0239,0.4078,0.0297,0.6593,0.0426,0.2949,0.6598,0.5809,0.6868

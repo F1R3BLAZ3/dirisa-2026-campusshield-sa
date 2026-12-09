@@ -24,46 +24,55 @@ st.set_page_config(
 inject_executive_css()
 render_sidebar_brand()
 
+page_exec = st.Page(
+    p1_executive_brief.render,
+    title="Executive Brief",
+    icon=":material/shield:",
+    url_path="executive-brief",
+    default=True,
+)
+page_emp = st.Page(
+    p2_empirical_patterns.render,
+    title="Empirical Patterns & Map",
+    icon=":material/public:",
+    url_path="empirical-patterns",
+)
+page_sim = st.Page(
+    p3_early_warning_simulator.render,
+    title="Early-Warning Simulator",
+    icon=":material/notifications_active:",
+    url_path="early-warning-simulator",
+)
+page_aware = st.Page(
+    p4_awareness_calculator.render,
+    title="Awareness Calculator",
+    icon=":material/calculate:",
+    url_path="awareness-calculator",
+)
+page_gov = st.Page(
+    p5_model_governance.render,
+    title="Model Benchmarks & Governance",
+    icon=":material/analytics:",
+    url_path="model-governance",
+)
+page_sbx = st.Page(
+    p6_sasria_synthetic_sandbox.render,
+    title="Sasria Synthetic Sandbox",
+    icon=":material/science:",
+    url_path="sasria-synthetic-sandbox",
+)
+
+st.session_state["_nav_pages"] = {
+    "executive": page_exec,
+    "empirical": page_emp,
+    "simulator": page_sim,
+    "awareness": page_aware,
+    "governance": page_gov,
+    "sandbox": page_sbx,
+}
+
 navigation = st.navigation(
-    [
-        st.Page(
-            p1_executive_brief.render,
-            title="Executive Brief",
-            icon=":material/shield:",
-            url_path="executive-brief",
-            default=True,
-        ),
-        st.Page(
-            p2_empirical_patterns.render,
-            title="Empirical Patterns & Map",
-            icon=":material/public:",
-            url_path="empirical-patterns",
-        ),
-        st.Page(
-            p3_early_warning_simulator.render,
-            title="Early-Warning Simulator",
-            icon=":material/notifications_active:",
-            url_path="early-warning-simulator",
-        ),
-        st.Page(
-            p4_awareness_calculator.render,
-            title="Awareness Calculator",
-            icon=":material/calculate:",
-            url_path="awareness-calculator",
-        ),
-        st.Page(
-            p5_model_governance.render,
-            title="Model Benchmarks & Governance",
-            icon=":material/analytics:",
-            url_path="model-governance",
-        ),
-        st.Page(
-            p6_sasria_synthetic_sandbox.render,
-            title="Sasria Synthetic Sandbox",
-            icon=":material/science:",
-            url_path="sasria-synthetic-sandbox",
-        ),
-    ],
+    [page_exec, page_emp, page_sim, page_aware, page_gov, page_sbx],
     position="sidebar",
 )
 

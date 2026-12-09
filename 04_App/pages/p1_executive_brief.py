@@ -144,12 +144,27 @@ def render() -> None:
             )
 
     render_callout(
-        title="Scientific Integrity & Data Governance Notice",
+        title="Scientific Integrity, Non-Causal Framing & Track Isolation",
         body=(
             "SCAD (1990–2017) and ACLED (1997–2025) are conflict event archives, not Sasria insurance "
             "claims ledgers. Verified ZAR damage figures reside exclusively in dhet_and_reference_clean.csv "
-            "(R345 781 504.97 across 61 positive-damage disclosures). All education and damage-wording "
-            "flags are analyst screening aids rather than ground-truth labels."
+            "(R345 781 504.97 across 61 positive-damage disclosures). Model outputs and SHAP attributions reflect "
+            "statistical pre-event associations (non-causal) with screening aids kept outside X; synthetic "
+            "Track C simulations remain strictly quarantined on Page 6."
         ),
         variant="info",
     )
+
+    nav_pages = st.session_state.get("_nav_pages", {})
+    if all(k in nav_pages for k in ("empirical", "simulator", "awareness", "governance")):
+        st.markdown("#### 60-Second Judge Walkthrough")
+        st.caption("Follow the interactive story step-by-step across CampusShield SA:")
+        j1, j2, j3, j4 = st.columns(4)
+        with j1:
+            st.page_link(nav_pages["empirical"], label="1. Empirical Hotspots", icon=":material/public:", width="stretch")
+        with j2:
+            st.page_link(nav_pages["simulator"], label="2. Early-Warning Simulator", icon=":material/notifications_active:", width="stretch")
+        with j3:
+            st.page_link(nav_pages["awareness"], label="3. Awareness Calculator", icon=":material/calculate:", width="stretch")
+        with j4:
+            st.page_link(nav_pages["governance"], label="4. Benchmarks & Governance", icon=":material/analytics:", width="stretch")

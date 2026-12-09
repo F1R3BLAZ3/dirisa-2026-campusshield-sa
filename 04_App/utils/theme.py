@@ -24,6 +24,59 @@ ACCENT_SKY = "#0284C7"
 
 PLOTLY_CONFIG = {"displayModeBar": False}
 
+ERROR_BAR_STYLE = dict(color="#F59E0B", thickness=2, width=4)
+
+SHAP_FRIENDLY_LABELS: dict[str, str] = {
+    # Track A (SCAD) top & simulator drivers
+    "hist_etype_events_365d": "365d prior same-type count",
+    "etype_9": "Anti-gov demonstration (etype 9)",
+    "hist_etype_esc_rate_365d": "365d prior same-type esc. rate",
+    "is_organised_action_etype": "Organised action event type",
+    "is_strike_etype": "Strike event type",
+    "npart": "Participant scale (npart)",
+    "any_gov_target": "Gov / institutional target",
+    "start_day_of_year": "Calendar day of year",
+    "ops_total_domain_mentions": "SCAD-OPs domain mentions",
+    "ops_total_org_count": "Organisational coalition count",
+    "cgovtarget": "National gov / DHET / NSFAS target",
+    "rgovtarget": "Regional / municipal gov target",
+    "ops_dom09_any_cnt": "Education (Dom 09) org links",
+    "ops_dom09_actor": "Education (Dom 09) actor",
+    "ops_dom09_target": "Education (Dom 09) target",
+    "hist_nat_events_90d": "90d national protest momentum",
+    "hist_loc_esc_rate_all_prior": "Prior local escalation rate",
+    "hist_loc_events_all_prior": "Prior local protest count",
+    "hist_nat_esc_rate_90d": "90d national escalation rate",
+    "npart_is_missing": "Participant count unreported",
+    "is_demonstration_etype": "Demonstration event type",
+    "sa_is_registration_window": "SA registration window (Jan–Feb)",
+    "sa_is_nsfas_window": "SA NSFAS window (Feb/Mar/Aug)",
+    # Track B (ACLED) top drivers
+    "acled_hist_loc_riot_rate_365d": "365d local riot rate",
+    "has_assoc_actor_1": "Associated actor / coalition",
+    "acled_hist_loc_events_all_prior": "All-prior local event count",
+    "longitude": "Longitude (spatial hotspot)",
+    "latitude": "Latitude (spatial hotspot)",
+    "acled_hist_prov_days_since_last_riot": "Days since provincial riot",
+    "acled_hist_loc_events_365d": "365d local event count",
+    "acled_hist_loc_days_since_last_event": "Days since last local event",
+    "dow_cos": "Day-of-week cyclical (cos)",
+    "dow_sin": "Day-of-week cyclical (sin)",
+    "acled_hist_nat_riot_rate_30d": "30d national riot rate",
+    "acled_hist_prov_events_90d": "90d provincial protest count",
+    "acled_hist_nat_events_365d": "365d national event count",
+    "acled_hist_prov_riot_rate_365d": "365d provincial riot rate",
+    "dhet_prior_disclosed_prov_damage_zar": "Prior disclosed prov. DHET loss",
+    "dhet_prior_disclosed_prov_damage_log1p": "Prior prov. DHET loss (log)",
+}
+
+
+def friendly_feature_name(col: str) -> str:
+    """Return a plain-English operational label for an engineered feature slug."""
+    if col in SHAP_FRIENDLY_LABELS:
+        return SHAP_FRIENDLY_LABELS[col]
+    return col.replace("_", " ")
+
 CHART_PALETTE = [
     "#0F2942",
     "#1D4ED8",
@@ -44,6 +97,19 @@ def fmt_zar(value: float, decimals: int = 2) -> str:
     """Format a South African Rand amount with space-separated thousands."""
     formatted = f"{float(value):,.{decimals}f}".replace(",", " ")
     return f"R{formatted}"
+
+
+def fmt_zar_compact(value: float) -> str:
+    """Format large Rand values compactly (e.g. R54.9M, R120.7M, R4.46B) for narrow metrics."""
+    val = float(value)
+    abs_val = abs(val)
+    if abs_val >= 1_000_000_000:
+        return f"R{val / 1_000_000_000:.2f}B"
+    if abs_val >= 1_000_000:
+        return f"R{val / 1_000_000:.1f}M"
+    if abs_val >= 1_000:
+        return f"R{val / 1_000:.1f}k"
+    return f"R{val:,.0f}".replace(",", " ")
 
 
 def fmt_pct(value: float, decimals: int = 1) -> str:
@@ -96,7 +162,7 @@ def inject_executive_css() -> None:
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            min-height: 136px;
+            min-height: 156px;
             height: 100%;
             box-sizing: border-box;
         }}

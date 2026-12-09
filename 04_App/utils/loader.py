@@ -100,8 +100,19 @@ LOCNUM_CATEGORIES: dict[int, str] = {
 }
 
 
+def _require_path(path: Path, context: str = "required data/model artefact") -> Path:
+    """Stop cleanly in Streamlit UI if a deployment artefact is missing."""
+    if not path.exists():
+        st.error(
+            f"Missing {context}: `{path.name}` (expected under `{path.parent.name}/`). "
+            "Ensure all processed data and model artefacts are synced for deployment."
+        )
+        st.stop()
+    return path
+
+
 def _mtime(path: Path) -> float:
-    return path.stat().st_mtime
+    return _require_path(path).stat().st_mtime
 
 
 @st.cache_data(show_spinner=False)

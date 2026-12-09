@@ -203,7 +203,7 @@ def render() -> None:
         st.plotly_chart(
             fig_map,
             width="stretch",
-            config=PLOTLY_CONFIG,
+            config={**PLOTLY_CONFIG, "scrollZoom": False},
             alt="Interactive map of South African protests and institutional damage",
         )
 
@@ -288,7 +288,7 @@ def render() -> None:
             color_discrete_map={"Education (Domain 09)": CRITICAL_RED, "Other OP Domains": NAVY},
             text=[f"{r['Escalation Rate (%)']:.1f}% (n={fmt_int(r['Events'])})" for _, r in dom_df.iterrows()],
         )
-        fig_dom.add_vline(x=12.80, line_dash="dash", line_color="#64748B")
+        fig_dom.add_vline(x=12.80, line_dash="dash", line_color="#94A3B8", opacity=0.55, layer="below")
         fig_dom.add_annotation(
             x=12.80,
             y=1.07,
@@ -300,8 +300,11 @@ def render() -> None:
             font=dict(size=11, color="#486581"),
         )
         fig_dom.update_traces(textposition="outside", cliponaxis=False)
-        apply_plotly_theme(fig_dom, height=440, title="SCAD-OPs Escalation Rate by Organisational Domain (1990–2016)")
-        fig_dom.update_layout(margin=dict(l=180, r=68, t=72, b=88), legend_title_text="")
+        apply_plotly_theme(fig_dom, height=440, title="SCAD-OPs Escalation by Domain (1990–2016)")
+        fig_dom.update_layout(
+            margin=dict(l=180, r=68, t=72, b=104),
+            legend=dict(orientation="h", yanchor="top", y=-0.28, xanchor="center", x=0.5, title_text=""),
+        )
         fig_dom.update_xaxes(range=[0, max(dom_df["Escalation Rate (%)"].max() * 1.32, 30)])
         fig_dom.update_yaxes(title="", categoryorder="total ascending")
         st.plotly_chart(
@@ -358,8 +361,11 @@ def render() -> None:
                 hover_data={"institution_std": True, "damage_cost_zar": ":,.2f"},
             )
             fig_inst.update_traces(textposition="outside", cliponaxis=False)
-            apply_plotly_theme(fig_inst, height=400, title="Top Damaged Institutions (Verified DHET & SA News ZAR)")
-            fig_inst.update_layout(margin=dict(l=105, r=68, t=60, b=78), legend_title_text="")
+            apply_plotly_theme(fig_inst, height=415, title="Top Damaged Institutions (Verified DHET & SA News ZAR)")
+            fig_inst.update_layout(
+                margin=dict(l=105, r=68, t=60, b=114),
+                legend=dict(orientation="h", yanchor="top", y=-0.35, xanchor="center", x=0.5, title_text=""),
+            )
             fig_inst.update_xaxes(range=[0, float(top_inst["damage_cost_zar"].max()) * 1.36], title="Verified Reported Damage (ZAR)")
             fig_inst.update_yaxes(title="", categoryorder="total ascending")
             st.plotly_chart(
@@ -372,12 +378,24 @@ def render() -> None:
             st.info("No DHET damage disclosures match the selected province and sector filters.")
 
     render_callout(
+        title="Post-2017 Higher-Ed Grievance & Calendar Subset (n = 1 039, 2017–2024 Screening Aid)",
+        body=(
+            "Distinct from the full 1997–2025 ACLED higher-education screen (2 022 rows across 22 109 events), "
+            "the 1 039 post-2017 higher-ed grievance subset (2017–2024) peaks during Q1 registration and NSFAS "
+            "disbursement windows (218 February and 206 March events). Keyword screening aids identify "
+            "Funding / Financial Aid (30.9%, n = 321) and Accommodation (19.3%, n = 201) as the most frequent "
+            "operational themes (associative patterns, non-causal; screening aids kept outside X)."
+        ),
+        variant="info",
+    )
+
+    render_callout(
         title="Sectoral Concentration & Empirical Takeaway",
         body=(
             "Across all 61 verified disclosures (R345 781 504.97), public universities account for "
             "R336 448 327.97 (97.30% across 30 records / 20 universities) while TVET colleges account "
             "for R9 333 177.00 (2.70% across 31 colleges). In SCAD-OPs, Domain 09 (Education) exhibits a "
-            "42.50% escalation rate (17 of 40 events) — more than triple the 12.80% national baseline."
+            "42.50% escalation rate (17 of 40 events) — more than triple the 12.80% national baseline (associative pattern, non-causal)."
         ),
         variant="warn",
     )

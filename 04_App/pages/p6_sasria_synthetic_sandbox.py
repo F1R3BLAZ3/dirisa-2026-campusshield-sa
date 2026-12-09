@@ -13,6 +13,7 @@ from utils.theme import (
     ACCENT_BLUE,
     CRITICAL_RED,
     ELEVATED_AMBER,
+    ERROR_BAR_STYLE,
     LOW_GREEN,
     NAVY,
     PLOTLY_CONFIG,
@@ -20,6 +21,7 @@ from utils.theme import (
     fmt_int,
     fmt_pct,
     fmt_zar,
+    friendly_feature_name,
     render_callout,
     render_hero,
     render_kpi_card,
@@ -37,6 +39,13 @@ def _load_track_c_csv(directory: str, filename: str, mtime: float) -> pd.DataFra
 
 def _read_supp(folder: Path, filename: str) -> pd.DataFrame:
     p = folder / filename
+    if not p.exists():
+        st.warning(
+            f"Track C supplementary artefact `{filename}` was not found under `{folder.name}/`. "
+            "Run `05_sasria_supplementary_eda.ipynb` and `06_sasria_supplementary_modelling.ipynb` "
+            "or sync the `Sasria_Supplementary/` folder to enable Page 6."
+        )
+        st.stop()
     return _load_track_c_csv(str(folder), filename, p.stat().st_mtime).copy()
 
 
@@ -106,8 +115,8 @@ def render() -> None:
             fig_ops.add_trace(go.Bar(x=ops_p["academic_period"], y=ops_p["mean_funding_delays"], name="Funding Delays (Students)", marker_color=NAVY))
             fig_ops.add_trace(go.Bar(x=ops_p["academic_period"], y=ops_p["mean_excluded_students"], name="Financially Excluded", marker_color=CRITICAL_RED))
             fig_ops.update_layout(barmode="group")
-            apply_plotly_theme(fig_ops, height=400, title="Mean Campus Funding & Exclusion Stress per Month")
-            fig_ops.update_yaxes(title="Mean Student Count / Campus-Month")
+            apply_plotly_theme(fig_ops, height=400, title="Campus Funding & Exclusion Stress / Month")
+            fig_ops.update_yaxes(title="Mean Students / Month")
             st.plotly_chart(fig_ops, width="stretch", config=PLOTLY_CONFIG, alt="Bar chart of synthetic operational stress triggers by academic period")
 
         with c2:
@@ -148,8 +157,15 @@ def render() -> None:
 
         with cs_col:
             st.markdown("**Claim Status Distribution & Streamed Grievance Stakeholders**")
-            st.dataframe(claims_status, width="stretch", hide_index=True)
-            st.dataframe(grv_sum[grv_sum["metric_group"] == "stakeholder"][["label", "count"]], width="stretch", hide_index=True)
+            cs_disp = claims_status.copy()
+            for col in cs_disp.columns:
+                if col.endswith("_zar") and pd.api.types.is_numeric_dtype(cs_disp[col]):
+                    cs_disp[col] = cs_disp[col].map(lambda v: fmt_zar(float(v), 2))
+            cs_disp.columns = [c.replace("_", " ").title() for c in cs_disp.columns]
+            st.dataframe(cs_disp, width="stretch", hide_index=True)
+            grv_disp = grv_sum[grv_sum["metric_group"] == "stakeholder"][["label", "count"]].copy()
+            grv_disp.columns = ["Stakeholder", "Grievances"]
+            st.dataframe(grv_disp, width="stretch", hide_index=True)
 
     with tab_aware:
         aware_map = dict(zip(sur_aware["Metric"], sur_aware["Value"]))
@@ -205,38 +221,59 @@ def render() -> None:
         model_colours = {"LogisticRegression": "#64748B", "RandomForest": NAVY, "LightGBM": ACCENT_BLUE}
         for _, row in cv_sub.iterrows():
             m_nm = row["model"]
+            stds_c = [float(row[sc]) for _, sc, _ in metric_cols]
             fig_cv.add_trace(
                 go.Bar(
                     name=m_nm,
                     x=[lbl for _, _, lbl in metric_cols],
                     y=[float(row[mc]) for mc, _, _ in metric_cols],
-                    error_y=dict(type="data", array=[float(row[sc]) for _, sc, _ in metric_cols], visible=True, thickness=1.5),
+                    error_y=dict(type="data", array=stds_c, visible=True, **ERROR_BAR_STYLE),
                     marker_color=model_colours.get(m_nm, NAVY),
+                    customdata=stds_c,
+                    hovertemplate="<b>" + m_nm + "</b><br>%{x}: %{y:.3f} ± %{customdata:.3f} std<extra></extra>",
                 )
             )
         fig_cv.update_layout(barmode="group")
-        apply_plotly_theme(fig_cv, height=390, title=f"Track C 5-Fold Stratified CV — Property Damage Occurrence (Threshold = {thresh_c:.2f})")
+        apply_plotly_theme(fig_cv, height=390, title=f"Track C 5-Fold CV — Simulated Damage (Cutoff {thresh_c:.2f})")
         fig_cv.update_yaxes(range=[0, 1.08], title="Score (Mean ± 1 Std)")
         st.plotly_chart(fig_cv, width="stretch", config=PLOTLY_CONFIG, alt="Grouped bar chart of Track C 5-fold CV metrics")
+        st.caption("Synthetic simulation benchmark (synthetic_data = True; non-causal associations isolated from empirical models).")
 
         st.markdown("**Track C 5-Fold Stratified CV Metrics (Synthetic Benchmark)**")
-        st.dataframe(cv_metrics, width="stretch", hide_index=True)
+        st.dataframe(
+            cv_metrics,
+            width="stretch",
+            hide_index=True,
+            column_config={
+                "model": st.column_config.TextColumn("Model"),
+                "threshold": st.column_config.NumberColumn("Cutoff", format="%.2f", width="small"),
+                "recall_mean": st.column_config.NumberColumn("Recall", format="%.3f", width="small"),
+                "recall_std": st.column_config.NumberColumn("± Std", format="%.3f", width="small"),
+                "pr_auc_mean": st.column_config.NumberColumn("PR-AUC", format="%.3f", width="small"),
+                "roc_auc_mean": st.column_config.NumberColumn("ROC-AUC", format="%.3f", width="small"),
+                "f1_mean": st.column_config.NumberColumn("F1", format="%.3f", width="small"),
+                "precision_mean": st.column_config.NumberColumn("Precision", format="%.3f", width="small"),
+            },
+        )
 
         top15_c = shap_top.head(15).copy()
+        top15_c["friendly_feature"] = top15_c["feature"].map(friendly_feature_name)
         fig_sh = px.bar(
             top15_c,
             x="mean_abs_shap",
-            y="feature",
+            y="friendly_feature",
             orientation="h",
             text=[f"{v:.4f}" for v in top15_c["mean_abs_shap"]],
             color_discrete_sequence=[NAVY],
+            hover_data={"feature": True, "friendly_feature": False, "mean_abs_shap": ":.4f"},
         )
         fig_sh.update_traces(textposition="outside", cliponaxis=False)
-        apply_plotly_theme(fig_sh, height=460, title="Track C Top-15 Pre-Incident Global SHAP Drivers (RandomForest, n = 2 000 sample)", legend_bottom=False)
-        fig_sh.update_layout(showlegend=False, margin=dict(l=225, r=68, t=60, b=48))
+        apply_plotly_theme(fig_sh, height=460, title="Track C Top-15 Global SHAP Drivers (RF, n = 2 000)", legend_bottom=False)
+        fig_sh.update_layout(showlegend=False, margin=dict(l=215, r=68, t=60, b=48))
         fig_sh.update_xaxes(range=[0, float(top15_c["mean_abs_shap"].max()) * 1.24], title="Mean |SHAP value|")
         fig_sh.update_yaxes(title="", categoryorder="total ascending")
         st.plotly_chart(fig_sh, width="stretch", config=PLOTLY_CONFIG, alt="Horizontal bar chart of top 15 Track C pre-incident SHAP drivers")
+        st.caption("Synthetic Track C SHAP attributions are associative (non-causal) and strictly separated from empirical Tracks A & B.")
 
         st.markdown("**Track C Anti-Leakage Manifest (`available_date <= event_start_date`; Exclusions `use_in_X = False`)**")
         st.dataframe(manifest_c[manifest_c["use_in_X"] == False][["column_name", "leakage_role", "description"]], width="stretch", hide_index=True, height=280)

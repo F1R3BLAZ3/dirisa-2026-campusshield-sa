@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 import html
 import numpy as np
 import pandas as pd
@@ -30,10 +31,24 @@ from utils.theme import (
     fmt_int,
     fmt_pct,
     fmt_zar,
+    fmt_zar_compact,
+    friendly_feature_name,
     render_callout,
     render_hero,
     risk_badge_html,
 )
+
+PROV_ABBR: dict[str, str] = {
+    "Western Cape": "WC",
+    "KwaZulu-Natal": "KZN",
+    "North West": "NW",
+    "Gauteng": "GP",
+    "Eastern Cape": "EC",
+    "Free State": "FS",
+    "Limpopo": "LP",
+    "Mpumalanga": "MP",
+    "Northern Cape": "NC",
+}
 
 PRESETS = {
     "cput_97m": {
@@ -451,7 +466,7 @@ def render() -> None:
                     },
                 )
             )
-            fig_gauge.update_layout(height=255, margin=dict(l=34, r=40, t=44, b=14), paper_bgcolor="#FFFFFF")
+            fig_gauge.update_layout(height=255, margin=dict(l=34, r=46, t=44, b=14), paper_bgcolor="#FFFFFF")
             st.plotly_chart(
                 fig_gauge,
                 width="stretch",
@@ -462,7 +477,12 @@ def render() -> None:
         with g2:
             st.metric("ACLED Regional Riot", fmt_pct(acled_riot_prob * 100), help="Complementary LightGBM violent-riot probability using provincial & calendar context.")
             prov_dmg = float(dhet_df.loc[dhet_df["province"] == prov, "damage_cost_zar"].sum())
-            st.metric(f"{prov} DHET Loss", fmt_zar(prov_dmg, 0), help="Verified cumulative DHET/SA News disclosures in this province (1994–2021).")
+            prov_abbr = PROV_ABBR.get(prov, prov[:4].upper())
+            st.metric(
+                f"DHET Loss ({prov_abbr})",
+                fmt_zar_compact(prov_dmg),
+                help=f"{prov} verified cumulative DHET & SA News disclosures (1994–2021): {fmt_zar(prov_dmg, 2)}.",
+            )
             st.metric("Active Threshold", f"{ew_thresh:.2f}", delta="Early-Warning Mode" if ew_thresh <= 0.35 else "Standard Mode")
 
         # Live Local SHAP Chart
@@ -470,29 +490,40 @@ def render() -> None:
         top_pos = local_shap[local_shap["shap_value"] > 0].head(6)
         top_neg = local_shap[local_shap["shap_value"] < 0].head(4)
         local_plot_df = pd.concat([top_pos, top_neg], ignore_index=True).sort_values("shap_value", ascending=True)
+        local_plot_df["friendly"] = local_plot_df["feature"].map(friendly_feature_name)
 
         fig_shap = go.Figure(
             go.Bar(
                 x=local_plot_df["shap_value"],
-                y=[f"{r['feature']} ({r['feature_value']:.2f})" for _, r in local_plot_df.iterrows()],
+                y=[f"{r['friendly']} ({r['feature_value']:.2f})" for _, r in local_plot_df.iterrows()],
                 orientation="h",
                 marker_color=[CRITICAL_RED if v > 0 else LOW_GREEN for v in local_plot_df["shap_value"]],
                 text=[f"{v:+.3f}" for v in local_plot_df["shap_value"]],
                 textposition="outside",
                 cliponaxis=False,
+                customdata=np.column_stack(
+                    [local_plot_df["friendly"], local_plot_df["feature"], local_plot_df["feature_value"]]
+                ),
+                hovertemplate=(
+                    "<b>%{customdata[0]}</b><br>"
+                    "Feature slug: %{customdata[1]}<br>"
+                    "Scenario value: %{customdata[2]:.2f}<br>"
+                    "SHAP shift: %{x:+.4f}<extra></extra>"
+                ),
             )
         )
         fig_shap.add_vline(x=0, line_color="#94A3B8", line_width=1)
-        apply_plotly_theme(fig_shap, height=320, title="Live Local SHAP Drivers (Up / Down Contribution)", legend_bottom=False)
-        fig_shap.update_layout(showlegend=False, margin=dict(l=215, r=66, t=54, b=48))
+        apply_plotly_theme(fig_shap, height=325, title="Live Local SHAP Drivers (Up / Down Shift)", legend_bottom=False)
+        fig_shap.update_layout(showlegend=False, margin=dict(l=195, r=52, t=54, b=48))
         max_abs = max(float(local_plot_df["abs_shap"].max()), 0.02)
-        fig_shap.update_xaxes(range=[-max_abs * 1.48, max_abs * 1.48], title="SHAP contribution to P(escalation)")
+        fig_shap.update_xaxes(range=[-max_abs * 1.92, max_abs * 1.65], title="SHAP shift in P(escalation)")
         st.plotly_chart(
             fig_shap,
             width="stretch",
             config=PLOTLY_CONFIG,
             alt="Diverging bar chart of live local SHAP drivers for the active scenario",
         )
+        st.caption("Pre-event SHAP attributions reflect statistical associations (non-causal) with zero post-event leakage.")
 
     # Dynamic 4-Party Non-Securitised Playbook
     st.markdown("### 4-Party Non-Securitised Early-Intervention Playbook")
@@ -525,22 +556,54 @@ def render() -> None:
                 st.markdown(f"**{party}**")
                 st.write(txt)
 
+    # Option 3 -> Option 4 Mediation-to-Impact Bridge
+    ref_crisis_zar = 9_700_000.0
+    beds_saved = int(ref_crisis_zar // 250_000)
+    bursaries_saved = int(ref_crisis_zar // 95_000)
+    labs_saved = ref_crisis_zar / 1_200_000
+    b_left, b_right = st.columns([2.5, 1.0], vertical_alignment="center")
+    with b_left:
+        render_callout(
+            title="Option 3 → Option 4 Impact Bridge: What Early Mediation Protects",
+            body=(
+                f"Preventing a single CPUT-scale crisis (R9 700 000.00 benchmark) preserves {fmt_int(beds_saved)} "
+                f"new residence beds (@ R250k), {fmt_int(bursaries_saved)} annual bursaries (@ R95k), or "
+                f"{labs_saved:.1f} equipped computer labs (@ R1.2M). Verified cumulative DHET losses in {prov} "
+                f"total {fmt_zar(prov_dmg, 2)}."
+            ),
+            variant="good",
+        )
+    with b_right:
+        nav_pages = st.session_state.get("_nav_pages", {})
+        if "awareness" in nav_pages:
+            st.page_link(
+                nav_pages["awareness"],
+                label="Open Option 4 Awareness Calculator",
+                icon=":material/calculate:",
+                width="stretch",
+            )
+
     # Downloadable Joint Early-Intervention Action Brief
+    sast_now = datetime.now(timezone(timedelta(hours=2))).strftime("%Y-%m-%d %H:%M SAST")
     top_drivers_md = "\n".join(
-        f"- `{r['feature']}` = `{r['feature_value']:.2f}` (SHAP `{r['shap_value']:+.4f}`)"
+        f"- **{r['friendly']}** (`{r['feature']}` = `{r['feature_value']:.2f}`, SHAP `{r['shap_value']:+.4f}`)"
         for _, r in local_plot_df.sort_values("abs_shap", ascending=False).head(8).iterrows()
     )
     brief_md = (
         f"# CampusShield SA — Joint Early-Intervention Action Brief\n\n"
+        f"- **Generated:** {sast_now}\n"
         f"- **Institution:** {st.session_state['sim_inst']} ({prov})\n"
         f"- **Academic Window:** {st.session_state['sim_cal']}\n"
         f"- **Scenario Type:** {st.session_state['sim_etype']} | **Locality:** {LOCNUM_CATEGORIES[int(st.session_state['sim_locnum'])]}\n"
         f"- **SCAD Escalation Probability:** {fmt_pct(scad_prob * 100)} (Threshold: {ew_thresh:.2f} -> **{tier_label}**)\n"
-        f"- **Regional ACLED Riot Context:** {fmt_pct(acled_riot_prob * 100)}\n\n"
-        f"## Top Live SHAP Drivers\n{top_drivers_md}\n\n"
+        f"- **Lead-Time Action Window:** {lead_text.replace('Recommended Response Lead Time: ', '')}\n"
+        f"- **Regional ACLED Riot Context:** {fmt_pct(acled_riot_prob * 100)} | **Provincial DHET Exposure ({prov_abbr}):** {fmt_zar(prov_dmg, 2)}\n\n"
+        f"## Top Pre-Event Associative SHAP Signals (Non-Causal)\n{top_drivers_md}\n\n"
         f"## 4-Party Non-Securitised Mediation Actions (Section 17 Compliant)\n"
         + "\n".join(f"- **{k}:** {v}" for k, v in actions.items())
-        + "\n\n> *Governance Note: Outputs support non-securitised mediation and friction relief only — never student surveillance, profiling, or restrictions on peaceful assembly.*\n"
+        + "\n\n## Student Resource Preservation Context (Option 4 Reference)\n"
+        + f"- Avoiding one R9 700 000.00 campus crisis preserves {beds_saved} residence beds, {bursaries_saved} annual bursaries, or {labs_saved:.1f} computer labs.\n"
+        + "\n> *Governance Note: Outputs reflect statistical pre-event associations (non-causal) with zero post-event leakage and support non-securitised mediation and friction relief only — never student surveillance, profiling, or restrictions on peaceful assembly.*\n"
     )
     st.download_button(
         label=":material/download: Download Joint Early-Intervention Action Brief (Markdown)",
